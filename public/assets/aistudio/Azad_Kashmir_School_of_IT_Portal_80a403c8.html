@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script type="module" src="/@vite/client"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management & Fee Billing System - Azad Kashmir School of IT</title>
+  <meta name="description" content="Comprehensive student admissions, smart 12-month fee ledger, automated dual-copy receipt billing, defaulter tracking, and revenue analytics portal.">
+  <meta property="og:title" content="Student Management & Fee Billing System">
+  <meta property="og:description" content="Comprehensive student admissions, smart 12-month fee ledger, automated dual-copy receipt billing, defaulter tracking, and revenue analytics portal.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      @page {
+        margin: 10mm;
+        size: auto;
+      }
+      .no-print, nav, aside, header.app-header, .btn-action, .modal-backdrop, .tab-bar, footer, #toastContainer {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 11pt;
+      }
+      .print-only {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    @media screen {
+      .print-only {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- TOP HEADER -->
+  <header class="app-header bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg text-white shadow-sm ring-2 ring-indigo-400/20">
+          A
+        </div>
+        <div>
+          <h1 id="headerInstName" class="text-base font-bold tracking-tight text-white leading-tight">Azad Kashmir School of IT</h1>
+          <p id="headerInstTagline" class="text-xs text-slate-400">Student Management & Fee Ledger Portal</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="App.downloadOfflineApp()" title="Download Complete Standalone Offline HTML File" class="px-3 py-1.5 text-xs font-medium text-indigo-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition border border-indigo-500/30 flex items-center gap-1.5 shadow-xs">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden sm:inline">Download</span> Offline App
+        </button>
+        <button onclick="App.showSettingsModal()" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition border border-slate-700 flex items-center gap-1.5 shadow-xs">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          Settings & Backup
+        </button>
+        <button onclick="App.openRecordFeeModal()" class="px-3 py-1.5 text-xs font-semibold text-emerald-100 bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+          Record Payment
+        </button>
+        <button onclick="App.switchTab('admissions')" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          New Admission
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="border-t border-slate-800 bg-slate-900/95 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex items-center gap-1 sm:gap-2 overflow-x-auto py-2">
+        <button id="tab-dashboard" onclick="App.switchTab('dashboard')" class="nav-tab px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap text-white bg-indigo-600">
+          Dashboard
+        </button>
+        <button id="tab-admissions" onclick="App.switchTab('admissions')" class="nav-tab px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          Student Admissions
+        </button>
+        <button id="tab-directory" onclick="App.switchTab('directory')" class="nav-tab px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          Student Directory
+        </button>
+        <button id="tab-fees" onclick="App.switchTab('fees')" class="nav-tab px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          Fee Management & Ledger
+        </button>
+        <button id="tab-reports" onclick="App.switchTab('reports')" class="nav-tab px-3 py-1.5 text-xs font-medium rounded-md transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          Reports & Analytics
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full no-print">
+
+    <!-- 1. DASHBOARD TAB -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- KPI STATS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Students</span>
+            <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </span>
+          </div>
+          <div id="statActiveStudents" class="text-2xl font-bold text-slate-900 tabular-nums">0</div>
+          <p class="text-xs text-slate-500 mt-1">Currently enrolled & attending</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Collected (This Month)</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+          </div>
+          <div id="statFeeCollectedMonth" class="text-2xl font-bold text-emerald-700 tabular-nums">Rs. 0</div>
+          <p id="statMonthLabel" class="text-xs text-slate-500 mt-1">Current month tuition & admission</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Dues (This Month)</span>
+            <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+          </div>
+          <div id="statPendingDues" class="text-2xl font-bold text-amber-600 tabular-nums">Rs. 0</div>
+          <p id="statPendingCount" class="text-xs text-slate-500 mt-1">0 active enrolled students with dues</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Admissions</span>
+            <span class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </span>
+          </div>
+          <div id="statTotalAdmissions" class="text-2xl font-bold text-slate-900 tabular-nums">0</div>
+          <p class="text-xs text-slate-500 mt-1">All registered student records</p>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY & SUMMARY GRIDS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Payments Table with Delete / Undo capability -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Recent Fee Collections</h2>
+              <p class="text-xs text-slate-500">Latest recorded payments. Use delete to correct mistaken entries.</p>
+            </div>
+            <button onclick="App.switchTab('fees')" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+              View All Ledger &rarr;
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-3">Receipt #</th>
+                  <th class="py-2.5 px-3">Student</th>
+                  <th class="py-2.5 px-3">Month</th>
+                  <th class="py-2.5 px-3">Amount</th>
+                  <th class="py-2.5 px-3">Method</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recentPaymentsTableBody" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Course Distribution -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Enrollment by Course</h2>
+            <p class="text-xs text-slate-500 mb-4">Breakdown of active batches</p>
+            <div id="courseDistributionList" class="space-y-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 mt-4">
+            <button onclick="App.switchTab('admissions')" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium rounded-lg transition text-center">
+              + Enroll In Another Course
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STUDENT ADMISSION TAB -->
+    <section id="view-admissions" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs max-w-4xl mx-auto">
+        <div class="border-b border-slate-200 pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Student Admission Registration</h2>
+            <p class="text-xs text-slate-500">Fill in student academic credentials, admission date, and fee structure</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">Generated Student ID:</span>
+            <span id="previewNextStudentId" class="text-xs font-mono font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md border border-indigo-200">
+              AKIT-2026-0001
+            </span>
+          </div>
+        </div>
+
+        <form id="admissionForm" onsubmit="App.handleAdmissionSubmit(event)" class="space-y-6">
+          <!-- Personal Info Grid -->
+          <div>
+            <h3 class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3">1. Personal & Contact Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Student Full Name *</label>
+                <input type="text" id="admFullName" required placeholder="e.g. Hamza Tariq" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Father / Guardian Name *</label>
+                <input type="text" id="admFatherName" required placeholder="e.g. Tariq Mehmood" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">CNIC / B-Form Number *</label>
+                <input type="text" id="admCnic" required placeholder="e.g. 82101-1234567-1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
+                <input type="date" id="admDob" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Gender *</label>
+                <select id="admGender" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Contact / Mobile Number *</label>
+                <input type="tel" id="admContact" required placeholder="e.g. +92 300 1234567" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">WhatsApp Number (for Fee Reminders) *</label>
+                <input type="tel" id="admWhatsapp" required placeholder="e.g. +923001234567" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-700 mb-1">Residential / Home Address *</label>
+                <input type="text" id="admAddress" required placeholder="Street address, apartment, city" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic & Batch Grid -->
+          <div class="border-t border-slate-200 pt-5">
+            <h3 class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3">2. Course & Batch Assignment</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Course Enrolled *</label>
+                <select id="admCourse" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                  <option value="3 Months Certificate Program">3 Months Certificate Program</option>
+                  <option value="6 Months Diploma Program">6 Months Diploma Program</option>
+                  <option value="Graphics Designing">Graphics Designing</option>
+                  <option value="Video Edition">Video Edition</option>
+                  <option value="1 Year Diploma Program">1 Year Diploma Program</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Batch Timing / Shift *</label>
+                <select id="admBatch" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                  <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                  <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                  <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                  <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+                  <option value="01:00 PM - 02:00 PM">01:00 PM - 02:00 PM</option>
+                  <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                  <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                  <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  Admission Date * <span class="text-indigo-600 font-normal">(Monthly dues start strictly from this month)</span>
+                </label>
+                <input type="date" id="admDate" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Status</label>
+                <select id="admStatus" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                  <option value="Active">Active</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Suspended">Suspended</option>
+                  <option value="Dropped">Dropped</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fee Structure Grid -->
+          <div class="border-t border-slate-200 pt-5">
+            <h3 class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3">3. Fee Structure Details</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">One-Time Admission Fee (<span class="currencyLabel">Rs.</span>) *</label>
+                <input type="number" id="admFee" required min="0" step="100" placeholder="e.g. 5000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none tabular-nums">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Monthly Tuition Fee (<span class="currencyLabel">Rs.</span>) *</label>
+                <input type="number" id="admMonthlyFee" required min="0" step="100" placeholder="e.g. 8000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none tabular-nums">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-700 mb-1">Special Notes / Educational Background (Optional)</label>
+                <textarea id="admNotes" rows="2" placeholder="e.g. Has previous graphic design portfolio, working laptop available..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+              </div>
+              <div class="sm:col-span-2 bg-indigo-50/70 p-3 rounded-lg border border-indigo-100 flex items-center gap-3">
+                <input type="checkbox" id="admRecordInitialPayment" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                <label for="admRecordInitialPayment" class="text-xs font-medium text-slate-700 cursor-pointer">
+                  Automatically mark admission fee as <span class="font-bold text-emerald-700">PAID</span> today and generate receipt #1
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="border-t border-slate-200 pt-5 flex items-center justify-end gap-3">
+            <button type="reset" class="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+              Reset Form
+            </button>
+            <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              Save Student Admission
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. STUDENT DIRECTORY TAB -->
+    <section id="view-directory" class="hidden space-y-4">
+      <!-- Search & Filters -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 max-w-2xl">
+          <div class="relative flex-1 min-w-[200px]">
+            <input type="text" id="dirSearchInput" oninput="App.renderDirectoryTable()" placeholder="Search by name, ID, father name, phone, CNIC..." class="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <select id="dirFilterCourse" onchange="App.renderDirectoryTable()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none">
+            <option value="">All Courses</option>
+            <option value="3 Months Certificate Program">3 Months Certificate Program</option>
+            <option value="6 Months Diploma Program">6 Months Diploma Program</option>
+            <option value="Graphics Designing">Graphics Designing</option>
+            <option value="Video Edition">Video Edition</option>
+            <option value="1 Year Diploma Program">1 Year Diploma Program</option>
+          </select>
+          <select id="dirFilterStatus" onchange="App.renderDirectoryTable()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+            <option value="Suspended">Suspended</option>
+            <option value="Dropped">Dropped</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="dirCountLabel" class="text-xs text-slate-500 font-medium">0 Students</span>
+          <button onclick="App.exportStudentsCsv()" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition border border-slate-300 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Directory Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+              <tr>
+                <th class="py-3 px-4">Student ID</th>
+                <th class="py-3 px-4">Student & Father Name</th>
+                <th class="py-3 px-4">Course & Batch</th>
+                <th class="py-3 px-4">Admission Date</th>
+                <th class="py-3 px-4">Contact Info</th>
+                <th class="py-3 px-4">Monthly Fee</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="directoryTableBody" class="divide-y divide-slate-100">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FEE MANAGEMENT & LEDGER TAB -->
+    <section id="view-fees" class="hidden space-y-6">
+      <!-- Top Action Bar -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-0.5">Academic Year</label>
+            <select id="feeYearSelect" onchange="App.handleFeeYearChange()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-0.5">Focus Month</label>
+            <select id="feeMonthFocusSelect" onchange="App.renderFeeViews()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="pt-4 flex items-center gap-2">
+            <button onclick="App.toggleDefaultersOnly()" id="btnToggleDefaulters" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
+              <span>Show Defaulters Only</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="App.openRecordFeeModal()" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition shadow-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            Record Fee Payment
+          </button>
+        </div>
+      </div>
+
+      <!-- FEE MATRIX (12-MONTH OVERVIEW STRICT TO ADMISSION DATE) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">12-Month Student Fee Ledger</h3>
+            <p class="text-[11px] text-slate-500">
+              Months prior to a student's official admission date are strictly marked as <span class="font-semibold text-slate-600">N/A</span> with zero pending dues.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Paid</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Partial</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Pending Due</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> N/A (Pre-Admission)</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-center text-xs">
+            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+              <tr>
+                <th class="py-2.5 px-3 text-left">Student Info</th>
+                <th class="py-2.5 px-2">Course</th>
+                <th class="py-2.5 px-2">Monthly Fee</th>
+                <th class="py-2.5 px-1.5">Jan</th>
+                <th class="py-2.5 px-1.5">Feb</th>
+                <th class="py-2.5 px-1.5">Mar</th>
+                <th class="py-2.5 px-1.5">Apr</th>
+                <th class="py-2.5 px-1.5">May</th>
+                <th class="py-2.5 px-1.5">Jun</th>
+                <th class="py-2.5 px-1.5">Jul</th>
+                <th class="py-2.5 px-1.5">Aug</th>
+                <th class="py-2.5 px-1.5">Sep</th>
+                <th class="py-2.5 px-1.5">Oct</th>
+                <th class="py-2.5 px-1.5">Nov</th>
+                <th class="py-2.5 px-1.5">Dec</th>
+                <th class="py-2.5 px-2 text-right">Quick Action</th>
+              </tr>
+            </thead>
+            <tbody id="feeMatrixTableBody" class="divide-y divide-slate-100">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DEFAULTER DIRECT ACTIONS -->
+      <div id="defaulterSection" class="bg-white rounded-xl border border-amber-200 p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="p-1 bg-amber-100 text-amber-800 rounded">⚠️</span>
+              Pending Fee Defaulters (<span id="defaulterMonthTitle">October 2026</span>)
+            </h3>
+            <p class="text-xs text-slate-500">Active students enrolled on or prior to this month with outstanding balance. Click WhatsApp to send direct reminder.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-amber-50/50 text-slate-700 border-b border-amber-100 font-semibold">
+              <tr>
+                <th class="py-2 px-3">Student ID</th>
+                <th class="py-2 px-3">Name</th>
+                <th class="py-2 px-3">Admission Date</th>
+                <th class="py-2 px-3">Course</th>
+                <th class="py-2 px-3">Contact</th>
+                <th class="py-2 px-3">Pending Amount</th>
+                <th class="py-2 px-3 text-right">Remind & Pay</th>
+              </tr>
+            </thead>
+            <tbody id="defaulterTableBody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FULL TRANSACTION LEDGER TABLE (WITH DELETE/UNDO FUNCTIONALITY) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Payment Transactions Ledger</h3>
+            <p class="text-xs text-slate-500">Complete log of all recorded fee payments. Click "Delete / Undo" to remove mistaken entries and instantly revert month status.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="ledgerSearchInput" oninput="App.renderLedgerTransactionsTable()" placeholder="Filter by receipt #, student name..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none">
+            <select id="ledgerFeeTypeFilter" onchange="App.renderLedgerTransactionsTable()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="">All Fee Types</option>
+              <option value="Monthly Tuition">Monthly Tuition</option>
+              <option value="Admission Fee">Admission Fee</option>
+              <option value="Examination Fee">Examination Fee</option>
+              <option value="Course Material">Course Material</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+              <tr>
+                <th class="py-2.5 px-3">Receipt #</th>
+                <th class="py-2.5 px-3">Payment Date</th>
+                <th class="py-2.5 px-3">Student ID & Name</th>
+                <th class="py-2.5 px-3">Type & Month</th>
+                <th class="py-2.5 px-3">Amount Due</th>
+                <th class="py-2.5 px-3">Amount Paid</th>
+                <th class="py-2.5 px-3">Method</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fullLedgerTableBody" class="divide-y divide-slate-100">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REPORTS TAB -->
+    <section id="view-reports" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-semibold uppercase text-slate-500">Annual Revenue (<span id="reportYearLabel">2026</span>)</span>
+          <div id="reportTotalRevenue" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">Rs. 0</div>
+          <p class="text-xs text-slate-500 mt-1">Total verified collections across all months</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-semibold uppercase text-slate-500">Admission Fees Share</span>
+          <div id="reportAdmissionShare" class="text-2xl font-bold text-indigo-600 mt-2 tabular-nums">Rs. 0</div>
+          <p class="text-xs text-slate-500 mt-1">One-time registration earnings</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <span class="text-xs font-semibold uppercase text-slate-500">Monthly Tuition Share</span>
+          <div id="reportTuitionShare" class="text-2xl font-bold text-emerald-600 mt-2 tabular-nums">Rs. 0</div>
+          <p class="text-xs text-slate-500 mt-1">Recurring monthly fee payments</p>
+        </div>
+      </div>
+
+      <!-- Month-wise Revenue Breakdown Table -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Month-by-Month Collection Summary (<span class="reportYearLabel">2026</span>)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-semibold">
+              <tr>
+                <th class="py-2.5 px-3">Month</th>
+                <th class="py-2.5 px-3">Transactions</th>
+                <th class="py-2.5 px-3">Total Amount Collected</th>
+                <th class="py-2.5 px-3">Relative Performance</th>
+              </tr>
+            </thead>
+            <tbody id="monthReportTableBody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- RECORD FEE PAYMENT MODAL -->
+  <div id="recordFeeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden modal-backdrop no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Record Fee Payment</h3>
+          <p class="text-xs text-slate-500">Generate receipt and update student ledger</p>
+        </div>
+        <button onclick="App.closeRecordFeeModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+
+      <form id="recordFeeForm" onsubmit="App.handleFeePaymentSubmit(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Select Student *</label>
+          <select id="payStudentSelect" onchange="App.handlePaymentStudentChange()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white text-xs">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <div id="payAdmissionDateBanner" class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+          <span>Student Admission Date: <strong id="payStudentAdmDateLabel" class="text-slate-900">-</strong></span>
+          <span id="payAdmissionStatusTag" class="font-semibold text-emerald-700">Eligible Month</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Fee Type *</label>
+            <select id="payFeeType" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white text-xs">
+              <option value="Monthly Tuition">Monthly Tuition</option>
+              <option value="Admission Fee">Admission Fee</option>
+              <option value="Examination Fee">Examination Fee</option>
+              <option value="Course Material">Course Material</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Month *</label>
+            <select id="payMonth" onchange="App.handlePaymentMonthChange()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white text-xs">
+              <!-- Months -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Total Fee Due (<span class="currencyLabel">Rs.</span>) *</label>
+            <input type="number" id="payAmountDue" required min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none tabular-nums text-xs">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Amount Paying (<span class="currencyLabel">Rs.</span>) *</label>
+            <input type="number" id="payAmountPaid" oninput="App.calculateFeeBalance()" required min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none tabular-nums text-xs">
+          </div>
+        </div>
+
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-600 font-medium">Remaining Balance:</span>
+          <span id="payRemainingBalanceLabel" class="font-bold text-slate-900 tabular-nums">Rs. 0</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Payment Date *</label>
+            <input type="date" id="payDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none text-xs">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Payment Method *</label>
+            <select id="payMethod" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white text-xs">
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Online Wallet (JazzCash/EasyPaisa/UPI)">Online Wallet (Easypaisa/JazzCash/UPI)</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Reference / Transaction # (Optional)</label>
+          <input type="text" id="payRef" placeholder="e.g. CSH-901 or TXN-881920" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none text-xs">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Remarks / Note (Optional)</label>
+          <input type="text" id="payRemarks" placeholder="e.g. Cleared by father via bank receipt" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none text-xs">
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="App.closeRecordFeeModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm transition">
+            Save Payment & Print Receipt
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW STUDENT DETAILS MODAL WITH PAYMENT LEDGER & REMOVE BUTTONS -->
+  <div id="studentDetailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden modal-backdrop no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 id="detailStudentName" class="text-lg font-bold text-slate-900">Student Profile</h3>
+          <p id="detailStudentId" class="text-xs font-mono text-indigo-600 font-semibold"></p>
+        </div>
+        <button onclick="App.closeStudentDetailModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+
+      <div class="space-y-5 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Father Name</span>
+            <span id="detailFatherName" class="font-medium text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Course</span>
+            <span id="detailCourse" class="font-medium text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Batch</span>
+            <span id="detailBatch" class="font-medium text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">CNIC / B-Form</span>
+            <span id="detailCnic" class="font-medium text-slate-800 font-mono"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Date of Birth</span>
+            <span id="detailDob" class="font-medium text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Gender</span>
+            <span id="detailGender" class="font-medium text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Contact</span>
+            <span id="detailContact" class="font-medium text-slate-800 font-mono"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">WhatsApp</span>
+            <span id="detailWhatsapp" class="font-medium text-slate-800 font-mono"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Monthly Tuition</span>
+            <span id="detailMonthlyFee" class="font-bold text-slate-900 tabular-nums"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Admission Date</span>
+            <span id="detailAdmissionDate" class="font-bold text-indigo-700"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Enrollment Status</span>
+            <span id="detailStatus" class="font-semibold text-emerald-700"></span>
+          </div>
+          <div class="sm:col-span-3">
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Residential Address</span>
+            <span id="detailAddress" class="text-slate-700"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="font-bold text-slate-900">Fee Payment History & Ledger</h4>
+              <p class="text-[11px] text-slate-500">To remove a mistaken or incorrect payment, click <span class="text-rose-600 font-semibold">Delete</span> to revert the month to Pending.</p>
+            </div>
+            <button id="detailBtnRecordFee" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded text-xs font-semibold flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+              Record Payment
+            </button>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-3">Receipt #</th>
+                  <th class="py-2.5 px-3">Type / Month</th>
+                  <th class="py-2.5 px-3">Amount Paid</th>
+                  <th class="py-2.5 px-3">Payment Date</th>
+                  <th class="py-2.5 px-3">Method</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="detailPaymentsBody" class="divide-y divide-slate-100">
+                <!-- Payments listed here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <button id="btnPrintAdmissionFromDetail" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print Admission Form
+          </button>
+          <button onclick="App.closeStudentDetailModal()" class="px-4 py-1.5 bg-slate-800 text-white rounded-lg hover:bg-slate-700 transition">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT STUDENT MODAL -->
+  <div id="editStudentModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden modal-backdrop no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-900">Edit Student Record</h3>
+        <button onclick="App.closeEditStudentModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form id="editStudentForm" onsubmit="App.handleEditStudentSubmit(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="editStudentId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="editFullName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Father Name *</label>
+            <input type="text" id="editFatherName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Contact Phone *</label>
+            <input type="text" id="editContact" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">WhatsApp *</label>
+            <input type="text" id="editWhatsapp" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">CNIC / B-Form Number *</label>
+            <input type="text" id="editCnic" required placeholder="e.g. 82101-1234567-1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Date of Birth</label>
+            <input type="date" id="editDob" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Gender</label>
+            <select id="editGender" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Admission Date *</label>
+            <input type="date" id="editAdmissionDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none font-sans">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Course *</label>
+            <select id="editCourse" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none">
+              <option value="3 Months Certificate Program">3 Months Certificate Program</option>
+              <option value="6 Months Diploma Program">6 Months Diploma Program</option>
+              <option value="Graphics Designing">Graphics Designing</option>
+              <option value="Video Edition">Video Edition</option>
+              <option value="1 Year Diploma Program">1 Year Diploma Program</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Monthly Tuition Fee (<span class="currencyLabel">Rs.</span>) *</label>
+            <input type="number" id="editMonthlyFee" required min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none tabular-nums">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="editStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none">
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Dropped">Dropped</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Batch</label>
+            <select id="editBatch" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none">
+              <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+              <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+              <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+              <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+              <option value="01:00 PM - 02:00 PM">01:00 PM - 02:00 PM</option>
+              <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+              <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+              <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Home Address</label>
+            <input type="text" id="editAddress" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="App.closeEditStudentModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAYMENT DETAIL / QUICK ACTIONS MODAL -->
+  <div id="paymentActionModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden modal-backdrop no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Payment Transaction Options</h3>
+          <p id="actReceiptTitle" class="text-xs font-mono text-indigo-600 font-semibold"></p>
+        </div>
+        <button onclick="App.closePaymentActionModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div id="actReceiptSummary" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+          <strong>Correction Notice:</strong> If this payment was added for the wrong month or wrong amount, deleting it will immediately remove the transaction and revert the month's fee status back to <strong>Pending</strong>.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button onclick="App.closePaymentActionModal()" class="px-3.5 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+          <button id="actBtnDelete" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            Delete Payment
+          </button>
+          <button id="actBtnPrint" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & BACKUP MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden modal-backdrop no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-900">Institute Settings & Data Backup</h3>
+        <button onclick="App.closeSettingsModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-6 text-xs">
+        <!-- Settings Form -->
+        <form id="settingsForm" onsubmit="App.handleSettingsSubmit(event)" class="space-y-3">
+          <h4 class="font-bold text-indigo-700 uppercase tracking-wider text-[11px]">Institute Profile</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Institute Name</label>
+              <input type="text" id="setInstName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Tagline / Motto</label>
+              <input type="text" id="setInstTagline" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Phone Number</label>
+              <input type="text" id="setInstPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Currency Symbol</label>
+              <input type="text" id="setCurrency" placeholder="e.g. Rs. or $ or PKR" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Student ID Prefix</label>
+              <input type="text" id="setIdPrefix" placeholder="e.g. AKIT" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none font-mono">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Campus Address</label>
+              <input type="text" id="setInstAddress" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition">
+              Save Institute Settings
+            </button>
+          </div>
+        </form>
+
+        <!-- Backup & Restore -->
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <h4 class="font-bold text-indigo-700 uppercase tracking-wider text-[11px]">Data Backup & Restore (Local Storage)</h4>
+          <p class="text-slate-500 text-xs">All records are stored locally in your browser. Download a backup file regularly to ensure your data is safe.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="App.downloadOfflineApp()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              Download Offline App (.html)
+            </button>
+
+            <button onclick="App.exportBackupJson()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              Export JSON Backup
+            </button>
+            
+            <label class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+              Import JSON Backup
+              <input type="file" id="importFileInput" accept=".json" onchange="App.handleImportBackup(event)" class="hidden">
+            </label>
+
+            <button onclick="App.resetToDefaultSampleData()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg transition ml-auto">
+              Reset Sample Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE ADMISSION FORM CONTAINER (Rendered on Demand & Printed) -->
+  <div id="printAdmissionContainer" class="print-only p-8 max-w-4xl mx-auto bg-white text-slate-900 border border-slate-300">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-black uppercase tracking-tight text-slate-900 printInstName">Azad Kashmir School of IT</h1>
+        <p class="text-xs text-slate-600 printInstTagline">Empowering Future Tech Leaders & Software Professionals in AJK</p>
+        <p class="text-[11px] text-slate-500 mt-1 printInstAddress">Main Campus, University Road, Muzaffarabad, Azad Jammu & Kashmir · Tel: +92 5822 920123</p>
+      </div>
+      <div class="w-24 h-28 border-2 border-dashed border-slate-400 flex flex-col items-center justify-center text-center p-2 text-[10px] text-slate-500">
+        <span>Affix Passport Size Photo</span>
+      </div>
+    </div>
+
+    <div class="text-center mb-6">
+      <span class="inline-block bg-slate-900 text-white text-xs font-bold uppercase tracking-wider px-4 py-1">
+        Official Student Admission Form & Record
+      </span>
+      <div class="flex justify-between items-center text-xs mt-2 px-1">
+        <span><strong>Student ID:</strong> <span id="pAdmId" class="font-mono font-bold"></span></span>
+        <span><strong>Admission Date:</strong> <span id="pAdmDate" class="font-bold"></span></span>
+      </div>
+    </div>
+
+    <!-- Student Details Table -->
+    <table class="w-full text-xs border border-slate-400 mb-6 border-collapse">
+      <tbody>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold w-1/4">Full Name:</td>
+          <td id="pAdmFullName" class="p-2.5 w-1/4"></td>
+          <td class="p-2.5 bg-slate-100 font-bold w-1/4">Father's Name:</td>
+          <td id="pAdmFatherName" class="p-2.5 w-1/4"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">Date of Birth:</td>
+          <td id="pAdmDob" class="p-2.5"></td>
+          <td class="p-2.5 bg-slate-100 font-bold">Gender:</td>
+          <td id="pAdmGender" class="p-2.5"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">CNIC / B-Form No:</td>
+          <td id="pAdmCnic" class="p-2.5 font-mono font-semibold" colspan="3"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">Contact Number:</td>
+          <td id="pAdmContact" class="p-2.5 font-mono"></td>
+          <td class="p-2.5 bg-slate-100 font-bold">WhatsApp Number:</td>
+          <td id="pAdmWhatsapp" class="p-2.5 font-mono"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">Course Enrolled:</td>
+          <td id="pAdmCourse" class="p-2.5 font-semibold text-slate-900" colspan="3"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">Batch Timing:</td>
+          <td id="pAdmBatch" class="p-2.5" colspan="3"></td>
+        </tr>
+        <tr class="border-b border-slate-300">
+          <td class="p-2.5 bg-slate-100 font-bold">Home Address:</td>
+          <td id="pAdmAddress" class="p-2.5" colspan="3"></td>
+        </tr>
+        <tr>
+          <td class="p-2.5 bg-slate-100 font-bold">Admission Fee:</td>
+          <td id="pAdmFeeAmount" class="p-2.5 font-bold tabular-nums"></td>
+          <td class="p-2.5 bg-slate-100 font-bold">Monthly Tuition Fee:</td>
+          <td id="pAdmMonthlyAmount" class="p-2.5 font-bold tabular-nums"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Terms and Rules -->
+    <div class="border border-slate-300 p-3 text-[10px] text-slate-600 mb-10 leading-relaxed bg-slate-50">
+      <h4 class="font-bold text-slate-900 mb-1 uppercase">Institutional Terms & Conditions</h4>
+      <ol class="list-decimal list-inside space-y-0.5">
+        <li>Monthly tuition fees must be cleared on or before the 5th of each calendar month.</li>
+        <li>Fees strictly begin from the student's official registered admission month.</li>
+        <li>Fees once deposited are strictly non-refundable and non-transferable under any circumstances.</li>
+        <li>Minimum 80% attendance is mandatory to be eligible for certification and project evaluation.</li>
+        <li>Damage to institute computer hardware or network facilities will incur full replacement penalty.</li>
+      </ol>
+    </div>
+
+    <!-- Signatures -->
+    <div class="grid grid-cols-3 gap-8 text-center text-xs pt-8 border-t border-slate-300">
+      <div>
+        <div class="border-b border-slate-400 pb-12"></div>
+        <p class="font-bold text-slate-800 mt-1">Student's Signature</p>
+      </div>
+      <div>
+        <div class="border-b border-slate-400 pb-12"></div>
+        <p class="font-bold text-slate-800 mt-1">Parent / Guardian Signature</p>
+      </div>
+      <div>
+        <div class="border-b border-slate-400 pb-12"></div>
+        <p class="font-bold text-slate-800 mt-1">Authorized Official & Stamp</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE FEE SLIP / RECEIPT CONTAINER (Dual Copy: Student + Institute Copy) -->
+  <div id="printFeeReceiptContainer" class="print-only max-w-4xl mx-auto bg-white text-slate-900 p-6 space-y-8">
+    <!-- STUDENT COPY -->
+    <div class="border-2 border-slate-800 p-5 rounded-lg">
+      <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3 mb-4">
+        <div>
+          <h2 class="text-xl font-black uppercase text-slate-900 printInstName">Azad Kashmir School of IT</h2>
+          <p class="text-[11px] text-slate-600 printInstTagline">Empowering Future Tech Leaders & Software Professionals in AJK</p>
+          <p class="text-[10px] text-slate-500 printInstAddress">Main Campus, University Road, Muzaffarabad · Tel: +92 5822 920123</p>
+        </div>
+        <div class="text-right">
+          <span class="inline-block bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 mb-1">
+            Student Copy
+          </span>
+          <div class="text-xs font-mono font-bold text-slate-900">Receipt #: <span id="prcNumber1"></span></div>
+          <div class="text-[11px] text-slate-600">Date: <span id="prcDate1"></span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-xs mb-4">
+        <div><strong>Student ID:</strong> <span id="prcStudentId1" class="font-mono"></span></div>
+        <div><strong>Student Name:</strong> <span id="prcStudentName1" class="font-bold"></span></div>
+        <div><strong>Course:</strong> <span id="prcCourse1"></span></div>
+        <div><strong>Payment Month:</strong> <span id="prcMonth1" class="font-bold"></span></div>
+      </div>
+
+      <table class="w-full text-xs border border-slate-300 mb-4 border-collapse">
+        <thead class="bg-slate-100 font-bold">
+          <tr>
+            <th class="p-2 text-left border-b border-slate-300">Description</th>
+            <th class="p-2 text-center border-b border-slate-300">Payment Mode</th>
+            <th class="p-2 text-right border-b border-slate-300">Amount Due</th>
+            <th class="p-2 text-right border-b border-slate-300">Amount Paid</th>
+            <th class="p-2 text-right border-b border-slate-300">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="prcDesc1" class="p-2 font-medium">Monthly Tuition Fee</td>
+            <td id="prcMode1" class="p-2 text-center">Cash</td>
+            <td id="prcDue1" class="p-2 text-right tabular-nums"></td>
+            <td id="prcPaid1" class="p-2 text-right font-bold text-slate-900 tabular-nums"></td>
+            <td id="prcBalance1" class="p-2 text-right tabular-nums"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="flex items-end justify-between pt-4 text-xs">
+        <div class="text-[10px] text-slate-500 max-w-sm">
+          <strong>Note:</strong> <span id="prcNote1">Fees once deposited are strictly non-refundable and non-transferable.</span>
+        </div>
+        <div class="text-center w-48">
+          <div class="border-b border-slate-400 pb-8"></div>
+          <p class="font-bold text-slate-800 text-[11px] mt-1">Authorized Cashier / Officer</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOTTED DIVIDER -->
+    <div class="border-t-2 border-dashed border-slate-400 text-center relative my-2">
+      <span class="bg-white px-3 text-[10px] text-slate-400 font-mono absolute -top-2 left-1/2 -translate-x-1/2">
+        ✂ CUT ALONG THE DOTTED LINE
+      </span>
+    </div>
+
+    <!-- INSTITUTE / OFFICE COPY -->
+    <div class="border-2 border-slate-800 p-5 rounded-lg">
+      <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3 mb-4">
+        <div>
+          <h2 class="text-xl font-black uppercase text-slate-900 printInstName">Azad Kashmir School of IT</h2>
+          <p class="text-[10px] text-slate-500">Accounts & Financial Audit Copy</p>
+        </div>
+        <div class="text-right">
+          <span class="inline-block bg-slate-700 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 mb-1">
+            Institute Copy
+          </span>
+          <div class="text-xs font-mono font-bold text-slate-900">Receipt #: <span id="prcNumber2"></span></div>
+          <div class="text-[11px] text-slate-600">Date: <span id="prcDate2"></span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-xs mb-4">
+        <div><strong>Student ID:</strong> <span id="prcStudentId2" class="font-mono"></span></div>
+        <div><strong>Student Name:</strong> <span id="prcStudentName2" class="font-bold"></span></div>
+        <div><strong>Course:</strong> <span id="prcCourse2"></span></div>
+        <div><strong>Payment Month:</strong> <span id="prcMonth2" class="font-bold"></span></div>
+      </div>
+
+      <table class="w-full text-xs border border-slate-300 mb-4 border-collapse">
+        <thead class="bg-slate-100 font-bold">
+          <tr>
+            <th class="p-2 text-left border-b border-slate-300">Description</th>
+            <th class="p-2 text-center border-b border-slate-300">Payment Mode</th>
+            <th class="p-2 text-right border-b border-slate-300">Amount Due</th>
+            <th class="p-2 text-right border-b border-slate-300">Amount Paid</th>
+            <th class="p-2 text-right border-b border-slate-300">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="prcDesc2" class="p-2 font-medium">Monthly Tuition Fee</td>
+            <td id="prcMode2" class="p-2 text-center">Cash</td>
+            <td id="prcDue2" class="p-2 text-right tabular-nums"></td>
+            <td id="prcPaid2" class="p-2 text-right font-bold text-slate-900 tabular-nums"></td>
+            <td id="prcBalance2" class="p-2 text-right tabular-nums"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="flex items-end justify-between pt-4 text-xs">
+        <div class="text-[10px] text-slate-500 max-w-sm">
+          <strong>Note:</strong> <span id="prcNote2">Fees once deposited are strictly non-refundable and non-transferable.</span><br>
+          <span class="text-slate-400 mt-0.5 inline-block">Accounts Audit Copy · Recorded by: <strong>Admin Office</strong></span>
+        </div>
+        <div class="text-center w-48">
+          <div class="border-b border-slate-400 pb-8"></div>
+          <p class="font-bold text-slate-800 text-[11px] mt-1">Authorized Cashier / Stamp</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT LOGIC -->
+  <script>
+    const STORAGE_KEYS = {
+      STUDENTS: 'apex_standalone_students',
+      PAYMENTS: 'apex_standalone_payments',
+      SETTINGS: 'apex_standalone_settings'
+    };
+
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const DEFAULT_SETTINGS = {
+      name: 'Azad Kashmir School of IT',
+      tagline: 'Empowering Future Tech Leaders & Software Professionals in AJK',
+      phone: '+92 5822 920123',
+      whatsapp: '+923008123456',
+      email: 'admissions@aksit.edu.pk',
+      address: 'Main Campus, University Road, Muzaffarabad, Azad Jammu & Kashmir',
+      currency: 'Rs.',
+      studentIdPrefix: 'AKIT',
+      receiptNote: 'Fees once deposited are strictly non-refundable and non-transferable.'
+    };
+
+    const COURSES = [
+      '3 Months Certificate Program',
+      '6 Months Diploma Program',
+      'Graphics Designing',
+      'Video Edition',
+      '1 Year Diploma Program'
+    ];
+
+    const BATCHES = [
+      '09:00 AM - 10:00 AM',
+      '10:00 AM - 11:00 AM',
+      '11:00 AM - 12:00 PM',
+      '12:00 PM - 01:00 PM',
+      '01:00 PM - 02:00 PM',
+      '02:00 PM - 03:00 PM',
+      '03:00 PM - 04:00 PM',
+      '04:00 PM - 05:00 PM'
+    ];
+
+    const INITIAL_STUDENTS = [
+      {
+        id: 'AKIT-2026-0001',
+        fullName: 'Hamza Tariq',
+        fatherName: 'Tariq Mehmood',
+        cnic: '82101-1234567-1',
+        dob: '2004-03-15',
+        gender: 'Male',
+        contact: '+92 300 8123456',
+        whatsapp: '+923008123456',
+        address: 'House # 42, Sector G-9/2, Islamabad',
+        course: '1 Year Diploma Program',
+        batch: '09:00 AM - 10:00 AM',
+        admissionDate: '2026-01-10',
+        admissionFee: 5000,
+        monthlyFee: 8000,
+        status: 'Active',
+        notes: 'Enrolled in 1 Year Diploma Program.'
+      },
+      {
+        id: 'AKIT-2026-0002',
+        fullName: 'Ayesha Khan',
+        fatherName: 'Muhammad Arshad Khan',
+        cnic: '82101-2345678-2',
+        dob: '2003-08-22',
+        gender: 'Female',
+        contact: '+92 321 9543210',
+        whatsapp: '+923219543210',
+        address: 'Apartment 3B, Falcon Heights, Rawalpindi',
+        course: 'Graphics Designing',
+        batch: '10:00 AM - 11:00 AM',
+        admissionDate: '2026-01-15',
+        admissionFee: 4000,
+        monthlyFee: 6500,
+        status: 'Active',
+        notes: 'Adobe Illustrator, Photoshop & Brand Identity.'
+      },
+      {
+        id: 'AKIT-2026-0003',
+        fullName: 'Zain Ul Abideen',
+        fatherName: 'Ghulam Mustafa',
+        cnic: '82101-3456789-3',
+        dob: '2002-11-05',
+        gender: 'Male',
+        contact: '+92 333 4455667',
+        whatsapp: '+923334455667',
+        address: 'Street 14, Cavalry Ground, Lahore Cantt',
+        course: '6 Months Diploma Program',
+        batch: '11:00 AM - 12:00 PM',
+        admissionDate: '2026-02-01',
+        admissionFee: 5000,
+        monthlyFee: 9000,
+        status: 'Active',
+        notes: '6 Months Diploma Track. Admitted February 2026.'
+      },
+      {
+        id: 'AKIT-2026-0004',
+        fullName: 'Fatima Zahra',
+        fatherName: 'Syed Qasim Ali',
+        cnic: '82101-4567890-4',
+        dob: '2005-01-19',
+        gender: 'Female',
+        contact: '+92 312 7788990',
+        whatsapp: '+923127788990',
+        address: 'Plot 88, Model Town Extension, Lahore',
+        course: 'Graphics Designing',
+        batch: '02:00 PM - 03:00 PM',
+        admissionDate: '2026-02-15',
+        admissionFee: 4000,
+        monthlyFee: 7500,
+        status: 'Active',
+        notes: 'Vector & UI graphics focus. Admitted February 2026.'
+      },
+      {
+        id: 'AKIT-2026-0005',
+        fullName: 'Bilal Ahmed',
+        fatherName: 'Bashir Ahmed',
+        cnic: '82101-5678901-5',
+        dob: '2001-05-30',
+        gender: 'Male',
+        contact: '+92 345 1122334',
+        whatsapp: '+923451122334',
+        address: 'Flat 12, Gulshan-e-Iqbal Block 6, Karachi',
+        course: 'Video Edition',
+        batch: '03:00 PM - 04:00 PM',
+        admissionDate: '2026-03-01',
+        admissionFee: 3500,
+        monthlyFee: 6000,
+        status: 'Active',
+        notes: 'Premiere Pro and After Effects video edition. Admitted March 2026.'
+      }
+    ];
+
+    const INITIAL_PAYMENTS = [
+      {
+        id: 'RCP-2026-0001',
+        studentId: 'AKIT-2026-0001',
+        studentName: 'Hamza Tariq',
+        month: 'October',
+        year: 2026,
+        feeType: 'Monthly Tuition',
+        amountDue: 8000,
+        amountPaid: 8000,
+        remainingBalance: 0,
+        status: 'Paid',
+        paymentDate: '2026-10-04',
+        paymentMethod: 'Cash',
+        referenceNo: 'CSH-101',
+        collectedBy: 'Admin Office'
+      },
+      {
+        id: 'RCP-2026-0002',
+        studentId: 'AKIT-2026-0002',
+        studentName: 'Ayesha Khan',
+        month: 'October',
+        year: 2026,
+        feeType: 'Monthly Tuition',
+        amountDue: 6500,
+        amountPaid: 4000,
+        remainingBalance: 2500,
+        status: 'Partial',
+        paymentDate: '2026-10-08',
+        paymentMethod: 'Online Wallet (JazzCash/EasyPaisa/UPI)',
+        referenceNo: 'JC-12998',
+        collectedBy: 'Admin Office'
+      },
+      {
+        id: 'RCP-2026-0003',
+        studentId: 'AKIT-2026-0003',
+        studentName: 'Zain Ul Abideen',
+        month: 'October',
+        year: 2026,
+        feeType: 'Monthly Tuition',
+        amountDue: 9000,
+        amountPaid: 9000,
+        remainingBalance: 0,
+        status: 'Paid',
+        paymentDate: '2026-10-02',
+        paymentMethod: 'Bank Transfer',
+        referenceNo: 'HBL-99120',
+        collectedBy: 'Admin Office'
+      },
+      {
+        id: 'RCP-2026-0004',
+        studentId: 'AKIT-2026-0004',
+        studentName: 'Fatima Zahra',
+        month: 'October',
+        year: 2026,
+        feeType: 'Monthly Tuition',
+        amountDue: 7500,
+        amountPaid: 7500,
+        remainingBalance: 0,
+        status: 'Paid',
+        paymentDate: '2026-10-05',
+        paymentMethod: 'Cash',
+        referenceNo: 'CSH-882',
+        collectedBy: 'Admin Office'
+      }
+    ];
+
+    const App = {
+      students: [],
+      payments: [],
+      settings: {},
+      currentTab: 'dashboard',
+      selectedYear: 2026,
+      currentMonth: 'October',
+      showDefaultersOnly: false,
+      activePaymentActionId: null,
+
+      init() {
+        this.loadData();
+        this.populateMonthDropdowns();
+        this.applySettingsToUI();
+        this.renderAll();
+
+        const today = new Date().toISOString().split('T')[0];
+        const admDateInput = document.getElementById('admDate');
+        if (admDateInput) admDateInput.value = today;
+        const payDateInput = document.getElementById('payDate');
+        if (payDateInput) payDateInput.value = today;
+      },
+
+      /* TOAST NOTIFICATION */
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const bgColors = {
+          success: 'bg-emerald-900/95 text-emerald-100 border-emerald-700',
+          danger: 'bg-rose-900/95 text-rose-100 border-rose-700',
+          info: 'bg-slate-900/95 text-slate-100 border-slate-700',
+          warning: 'bg-amber-900/95 text-amber-100 border-amber-700'
+        };
+
+        toast.className = `px-4 py-3 rounded-xl shadow-xl text-xs font-medium border flex items-center gap-2 transform transition-all duration-300 pointer-events-auto ${bgColors[type] || bgColors.info}`;
+        toast.innerHTML = `
+          <span>${message}</span>
+        `;
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      },
+
+      /* DATA STORAGE & PERSISTENCE */
+      loadData() {
+        try {
+          const s = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+          this.students = s ? JSON.parse(s) : INITIAL_STUDENTS;
+
+          const p = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
+          this.payments = p ? JSON.parse(p) : INITIAL_PAYMENTS;
+
+          const cfg = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          this.settings = cfg ? JSON.parse(cfg) : DEFAULT_SETTINGS;
+
+          // Migrate prefix and pad student IDs to 4-digit AKIT-2026-**** format
+          let migrated = false;
+          if (!this.settings.studentIdPrefix || this.settings.studentIdPrefix === 'ENB') {
+            this.settings.studentIdPrefix = 'AKIT';
+            migrated = true;
+          }
+
+          this.students = this.students.map(st => {
+            if (st.id && (st.id.startsWith('ENB-') || st.id.startsWith('AKIT-'))) {
+              const m = st.id.match(/^(?:ENB|AKIT)-(\d{4})-(\d+)$/);
+              if (m) {
+                const newId = `AKIT-${m[1]}-${String(m[2]).padStart(4, '0')}`;
+                if (newId !== st.id) {
+                  migrated = true;
+                  this.payments.forEach(pay => {
+                    if (pay.studentId === st.id) {
+                      pay.studentId = newId;
+                    }
+                  });
+                  return { ...st, id: newId };
+                }
+              }
+            }
+            return st;
+          });
+
+          if (migrated || !s || !p || !cfg) {
+            this.saveData();
+          }
+        } catch (e) {
+          console.error(e);
+          this.students = INITIAL_STUDENTS;
+          this.payments = INITIAL_PAYMENTS;
+          this.settings = DEFAULT_SETTINGS;
+        }
+      },
+
+      saveData() {
+        localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(this.students));
+        localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(this.payments));
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(this.settings));
+      },
+
+      applySettingsToUI() {
+        document.getElementById('headerInstName').innerText = this.settings.name;
+        document.getElementById('headerInstTagline').innerText = this.settings.tagline;
+        
+        document.querySelectorAll('.currencyLabel').forEach(el => el.innerText = this.settings.currency);
+        document.querySelectorAll('.printInstName').forEach(el => el.innerText = this.settings.name);
+        document.querySelectorAll('.printInstTagline').forEach(el => el.innerText = this.settings.tagline);
+        document.querySelectorAll('.printInstAddress').forEach(el => el.innerText = `${this.settings.address} · Tel: ${this.settings.phone}`);
+        
+        const nextIdEl = document.getElementById('previewNextStudentId');
+        if (nextIdEl) nextIdEl.innerText = this.getNextStudentId();
+
+        const yrLabel = document.getElementById('reportYearLabel');
+        if (yrLabel) yrLabel.innerText = this.selectedYear;
+        document.querySelectorAll('.reportYearLabel').forEach(el => el.innerText = this.selectedYear);
+      },
+
+      populateMonthDropdowns() {
+        const focusSelect = document.getElementById('feeMonthFocusSelect');
+        const payMonthSelect = document.getElementById('payMonth');
+        if (!focusSelect || !payMonthSelect) return;
+
+        focusSelect.innerHTML = '';
+        payMonthSelect.innerHTML = '';
+
+        MONTHS.forEach(m => {
+          const opt1 = document.createElement('option');
+          opt1.value = m;
+          opt1.textContent = m;
+          if (m === this.currentMonth) opt1.selected = true;
+          focusSelect.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = m;
+          opt2.textContent = m;
+          if (m === this.currentMonth) opt2.selected = true;
+          payMonthSelect.appendChild(opt2);
+        });
+      },
+
+      /* CRUCIAL RULE: ADMISSION DATE VALIDATION & CALCULATION */
+      parseYearMonth(dateStr) {
+        if (!dateStr) return { year: 1970, monthIndex: 0 };
+        const parts = dateStr.split('-');
+        const year = parseInt(parts[0], 10) || 1970;
+        const monthIndex = (parseInt(parts[1], 10) || 1) - 1; // 0-indexed (Jan = 0)
+        return { year, monthIndex };
+      },
+
+      isMonthPriorToAdmission(admissionDateStr, checkYear, checkMonthIndex) {
+        if (!admissionDateStr) return false;
+        const { year: admYear, monthIndex: admMonthIndex } = this.parseYearMonth(admissionDateStr);
+        if (checkYear < admYear) return true;
+        if (checkYear === admYear && checkMonthIndex < admMonthIndex) return true;
+        return false;
+      },
+
+      /* ID GENERATORS */
+      getNextStudentId() {
+        const prefix = this.settings.studentIdPrefix || 'AKIT';
+        const year = this.selectedYear;
+        const pattern = new RegExp(`^${prefix}-${year}-(\\d+)$`);
+        let maxSeq = 0;
+        this.students.forEach(s => {
+          const m = s.id.match(pattern);
+          if (m) {
+            const seq = parseInt(m[1], 10);
+            if (seq > maxSeq) maxSeq = seq;
+          }
+        });
+        const next = maxSeq + 1;
+        return `${prefix}-${year}-${String(next).padStart(4, '0')}`;
+      },
+
+      getNextReceiptNumber() {
+        const year = this.selectedYear;
+        const pattern = new RegExp(`^RCP-${year}-(\\d{4,})$`);
+        let maxSeq = 0;
+        this.payments.forEach(p => {
+          const m = p.id.match(pattern);
+          if (m) {
+            const seq = parseInt(m[1], 10);
+            if (seq > maxSeq) maxSeq = seq;
+          }
+        });
+        const next = maxSeq + 1;
+        return `RCP-${year}-${String(next).padStart(4, '0')}`;
+      },
+
+      /* NAVIGATION */
+      switchTab(tabName) {
+        this.currentTab = tabName;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white');
+          b.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+        });
+
+        const activeBtn = document.getElementById(`tab-${tabName}`);
+        if (activeBtn) {
+          activeBtn.classList.add('bg-indigo-600', 'text-white');
+          activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+        }
+
+        const sections = ['dashboard', 'admissions', 'directory', 'fees', 'reports'];
+        sections.forEach(s => {
+          const el = document.getElementById(`view-${s}`);
+          if (el) {
+            if (s === tabName) {
+              el.classList.remove('hidden');
+            } else {
+              el.classList.add('hidden');
+            }
+          }
+        });
+
+        this.renderAll();
+      },
+
+      renderAll() {
+        this.renderDashboard();
+        this.renderDirectoryTable();
+        this.renderFeeViews();
+        this.renderLedgerTransactionsTable();
+        this.renderReports();
+      },
+
+      /* 1. DASHBOARD VIEW */
+      renderDashboard() {
+        const activeStudents = this.students.filter(s => s.status === 'Active');
+        document.getElementById('statActiveStudents').innerText = activeStudents.length;
+        document.getElementById('statTotalAdmissions').innerText = this.students.length;
+
+        // Current Month Collections
+        const currMonthPayments = this.payments.filter(p => p.month === this.currentMonth && p.year === this.selectedYear);
+        const totalCollected = currMonthPayments.reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+        document.getElementById('statFeeCollectedMonth').innerText = `${this.settings.currency} ${totalCollected.toLocaleString()}`;
+        document.getElementById('statMonthLabel').innerText = `Collected in ${this.currentMonth} ${this.selectedYear}`;
+
+        // Pending Dues STRICT TO ADMISSION DATE
+        const currMonthIdx = MONTHS.indexOf(this.currentMonth);
+        let pendingTotal = 0;
+        let pendingStudentsCount = 0;
+
+        activeStudents.forEach(s => {
+          // Never charge student for any month prior to admission date
+          if (this.isMonthPriorToAdmission(s.admissionDate, this.selectedYear, currMonthIdx)) {
+            return; // 0 dues, skip
+          }
+
+          const pmt = currMonthPayments.find(p => p.studentId === s.id && p.feeType === 'Monthly Tuition');
+          if (!pmt) {
+            pendingTotal += (s.monthlyFee || 0);
+            pendingStudentsCount++;
+          } else if (pmt.status === 'Partial') {
+            pendingTotal += (pmt.remainingBalance || 0);
+            pendingStudentsCount++;
+          }
+        });
+
+        document.getElementById('statPendingDues').innerText = `${this.settings.currency} ${pendingTotal.toLocaleString()}`;
+        document.getElementById('statPendingCount').innerText = `${pendingStudentsCount} active student(s) with dues`;
+
+        // Recent Payments Table
+        const recentBody = document.getElementById('recentPaymentsTableBody');
+        recentBody.innerHTML = '';
+        const recentList = [...this.payments].reverse().slice(0, 5);
+
+        if (recentList.length === 0) {
+          recentBody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">No payment records yet</td></tr>`;
+        } else {
+          recentList.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            const statusClass = p.status === 'Paid' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50';
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${p.id}</td>
+              <td class="py-2.5 px-3 font-medium text-slate-900">${p.studentName}</td>
+              <td class="py-2.5 px-3 text-slate-600">${p.month} ${p.year}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 tabular-nums">${this.settings.currency} ${(p.amountPaid || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-slate-500">${p.paymentMethod}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${statusClass}">${p.status}</span></td>
+              <td class="py-2.5 px-3 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button onclick="App.printFeeReceipt('${p.id}')" title="Print Dual-Copy Receipt" class="px-2 py-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded">
+                    Receipt
+                  </button>
+                  <button onclick="App.deletePayment('${p.id}')" title="Delete & Revert Status" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </div>
+              </td>
+            `;
+            recentBody.appendChild(tr);
+          });
+        }
+
+        // Course distribution
+        const distEl = document.getElementById('courseDistributionList');
+        distEl.innerHTML = '';
+        const counts = {};
+        this.students.forEach(s => {
+          counts[s.course] = (counts[s.course] || 0) + 1;
+        });
+
+        const sortedCourses = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+        if (sortedCourses.length === 0) {
+          distEl.innerHTML = `<p class="text-xs text-slate-400">No courses enrolled yet</p>`;
+        } else {
+          sortedCourses.forEach(([courseName, count]) => {
+            const pct = Math.round((count / this.students.length) * 100);
+            const item = document.createElement('div');
+            item.innerHTML = `
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-700 truncate max-w-[200px]" title="${courseName}">${courseName}</span>
+                <span class="font-bold text-slate-900 tabular-nums">${count} students (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-indigo-600 h-1.5 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            `;
+            distEl.appendChild(item);
+          });
+        }
+      },
+
+      /* 2. DIRECTORY VIEW */
+      renderDirectoryTable() {
+        const body = document.getElementById('directoryTableBody');
+        body.innerHTML = '';
+
+        const search = (document.getElementById('dirSearchInput')?.value || '').toLowerCase().trim();
+        const courseFilter = document.getElementById('dirFilterCourse')?.value || '';
+        const statusFilter = document.getElementById('dirFilterStatus')?.value || '';
+
+        const filtered = this.students.filter(s => {
+          const matchQuery = !search || 
+            s.fullName.toLowerCase().includes(search) ||
+            s.id.toLowerCase().includes(search) ||
+            s.fatherName.toLowerCase().includes(search) ||
+            (s.cnic && s.cnic.toLowerCase().includes(search)) ||
+            (s.dob && s.dob.toLowerCase().includes(search)) ||
+            s.contact.toLowerCase().includes(search);
+          const matchCourse = !courseFilter || s.course === courseFilter;
+          const matchStatus = !statusFilter || s.status === statusFilter;
+          return matchQuery && matchCourse && matchStatus;
+        });
+
+        document.getElementById('dirCountLabel').innerText = `${filtered.length} Students`;
+
+        if (filtered.length === 0) {
+          body.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No matching students found</td></tr>`;
+          return;
+        }
+
+        filtered.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          const statusColors = {
+            Active: 'text-emerald-700 bg-emerald-50',
+            Completed: 'text-blue-700 bg-blue-50',
+            Suspended: 'text-rose-700 bg-rose-50',
+            Dropped: 'text-slate-600 bg-slate-100'
+          };
+          const badgeClass = statusColors[s.status] || 'text-slate-600 bg-slate-100';
+
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-mono font-semibold text-indigo-700">${s.id}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${s.fullName}</div>
+              <div class="text-[11px] text-slate-500">S/D/O ${s.fatherName}</div>
+              <div class="text-[10px] text-slate-500 font-mono">CNIC: ${s.cnic || 'N/A'}${s.dob ? ` · DOB: ${s.dob}` : ''}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="text-slate-800 font-medium">${s.course}</div>
+              <div class="text-[11px] text-slate-500">${s.batch}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="text-xs font-medium text-slate-700">${s.admissionDate || 'N/A'}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-mono text-slate-700">${s.contact}</div>
+              <a href="https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}" target="_blank" class="text-[11px] text-emerald-600 hover:underline flex items-center gap-1 font-medium">
+                WhatsApp Chat &rarr;
+              </a>
+            </td>
+            <td class="py-3 px-4 font-bold text-slate-900 tabular-nums">
+              ${this.settings.currency} ${(s.monthlyFee || 0).toLocaleString()}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${s.status}</span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="flex items-center justify-end gap-1">
+                <button onclick="App.viewStudentDetail('${s.id}')" title="View Profile & Fee Ledger" class="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                </button>
+                <button onclick="App.openEditStudent('${s.id}')" title="Edit Student" class="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                </button>
+                <button onclick="App.printAdmissionForm('${s.id}')" title="Print Admission Form" class="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                </button>
+                <button onclick="App.deleteStudent('${s.id}')" title="Delete Student" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+            </td>
+          `;
+          body.appendChild(tr);
+        });
+      },
+
+      /* 3. FEE MANAGEMENT & 12-MONTH MATRIX VIEW (STRICT TO ADMISSION DATE) */
+      renderFeeViews() {
+        const matrixBody = document.getElementById('feeMatrixTableBody');
+        const defaulterBody = document.getElementById('defaulterTableBody');
+        matrixBody.innerHTML = '';
+        defaulterBody.innerHTML = '';
+
+        const focusMonth = document.getElementById('feeMonthFocusSelect').value;
+        this.currentMonth = focusMonth;
+        const focusMonthIdx = MONTHS.indexOf(focusMonth);
+        document.getElementById('defaulterMonthTitle').innerText = `${focusMonth} ${this.selectedYear}`;
+
+        const activeStudents = this.students.filter(s => s.status === 'Active');
+        let displayedStudents = activeStudents;
+
+        if (this.showDefaultersOnly) {
+          displayedStudents = activeStudents.filter(s => {
+            // If student is NOT admitted yet in this focus month, they are NOT a defaulter!
+            if (this.isMonthPriorToAdmission(s.admissionDate, this.selectedYear, focusMonthIdx)) {
+              return false;
+            }
+            const p = this.payments.find(pay => pay.studentId === s.id && pay.month === focusMonth && pay.year === this.selectedYear && pay.feeType === 'Monthly Tuition');
+            return !p || p.status === 'Pending' || p.status === 'Partial';
+          });
+        }
+
+        displayedStudents.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+
+          let monthCells = '';
+          MONTHS.forEach((m, mIdx) => {
+            const isPreAdmission = this.isMonthPriorToAdmission(s.admissionDate, this.selectedYear, mIdx);
+            const p = this.payments.find(pay => pay.studentId === s.id && pay.month === m && pay.year === this.selectedYear && pay.feeType === 'Monthly Tuition');
+
+            if (isPreAdmission && !p) {
+              // Crucial Requirement 2: Month is prior to official admission date -> N/A (0 dues)
+              monthCells += `
+                <td class="py-2 px-1">
+                  <span title="Non-Applicable: Enrolled on ${s.admissionDate}" class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none">
+                    N/A
+                  </span>
+                </td>
+              `;
+            } else {
+              let color = 'bg-rose-50 text-rose-700 border border-rose-200';
+              let label = 'Due';
+              let titleDesc = `${m}: Due (${this.settings.currency} ${(s.monthlyFee || 0).toLocaleString()})`;
+
+              if (p) {
+                if (p.status === 'Paid') {
+                  color = 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold';
+                  label = 'Paid';
+                  titleDesc = `${m}: Paid (${p.id})`;
+                } else if (p.status === 'Partial') {
+                  color = 'bg-amber-50 text-amber-700 border border-amber-200 font-bold';
+                  label = 'Part';
+                  titleDesc = `${m}: Partial (Bal: ${this.settings.currency} ${p.remainingBalance})`;
+                }
+              }
+
+              monthCells += `
+                <td class="py-2 px-1">
+                  <button onclick="App.quickPayOrView('${s.id}', '${m}')" title="${titleDesc} - Click to manage" class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${color} hover:opacity-80 transition cursor-pointer">
+                    ${label}
+                  </button>
+                </td>
+              `;
+            }
+          });
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 text-left">
+              <div class="font-bold text-slate-900">${s.fullName}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${s.id} · <span class="text-indigo-600 font-sans">Adm: ${s.admissionDate}</span></div>
+            </td>
+            <td class="py-2.5 px-2 text-slate-700 truncate max-w-[120px]" title="${s.course}">${s.course}</td>
+            <td class="py-2.5 px-2 font-bold text-slate-900 tabular-nums">${this.settings.currency} ${(s.monthlyFee || 0).toLocaleString()}</td>
+            ${monthCells}
+            <td class="py-2.5 px-2 text-right">
+              <button onclick="App.openRecordFeeModalForStudent('${s.id}')" class="px-2 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded text-[10px] font-semibold border border-indigo-200 transition">
+                Record
+              </button>
+            </td>
+          `;
+          matrixBody.appendChild(tr);
+
+          // CHECK IF DEFAULTER FOR FOCUS MONTH (STRICT RULE: Only if active on or before this month)
+          if (!this.isMonthPriorToAdmission(s.admissionDate, this.selectedYear, focusMonthIdx)) {
+            const curPayment = this.payments.find(pay => pay.studentId === s.id && pay.month === focusMonth && pay.year === this.selectedYear && pay.feeType === 'Monthly Tuition');
+            if (!curPayment || curPayment.status === 'Partial' || curPayment.status === 'Pending') {
+              const remaining = !curPayment ? s.monthlyFee : curPayment.remainingBalance;
+              const dTr = document.createElement('tr');
+              dTr.className = 'hover:bg-amber-50/40';
+
+              const msg = encodeURIComponent(`Dear ${s.fullName},\nThis is a friendly reminder from ${this.settings.name} that your tuition fee of ${this.settings.currency} ${remaining} for the month of ${focusMonth} ${this.selectedYear} is currently pending.\nPlease clear your dues at your earliest convenience.\nThank you!`);
+              const waLink = `https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}?text=${msg}`;
+
+              dTr.innerHTML = `
+                <td class="py-2 px-3 font-mono font-semibold text-slate-700">${s.id}</td>
+                <td class="py-2 px-3 font-bold text-slate-900">${s.fullName}</td>
+                <td class="py-2 px-3 text-slate-600 font-sans">${s.admissionDate}</td>
+                <td class="py-2 px-3 text-slate-600">${s.course}</td>
+                <td class="py-2 px-3 font-mono">${s.contact}</td>
+                <td class="py-2 px-3 font-bold text-rose-700 tabular-nums">${this.settings.currency} ${remaining.toLocaleString()}</td>
+                <td class="py-2 px-3 text-right space-x-1">
+                  <a href="${waLink}" target="_blank" class="inline-block px-2.5 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded transition">
+                    WhatsApp Reminder
+                  </a>
+                  <button onclick="App.quickPayOrView('${s.id}', '${focusMonth}')" class="px-2.5 py-1 text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded transition">
+                    Pay Now
+                  </button>
+                </td>
+              `;
+              defaulterBody.appendChild(dTr);
+            }
+          }
+        });
+
+        if (defaulterBody.children.length === 0) {
+          defaulterBody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-emerald-700 font-semibold bg-emerald-50/40">No pending fee defaulters for ${focusMonth} ${this.selectedYear}! All enrolled students are clear. 🎉</td></tr>`;
+        }
+      },
+
+      /* 4. FULL PAYMENT TRANSACTIONS LEDGER TABLE */
+      renderLedgerTransactionsTable() {
+        const body = document.getElementById('fullLedgerTableBody');
+        if (!body) return;
+        body.innerHTML = '';
+
+        const search = (document.getElementById('ledgerSearchInput')?.value || '').toLowerCase().trim();
+        const typeFilter = document.getElementById('ledgerFeeTypeFilter')?.value || '';
+
+        const filtered = this.payments.filter(p => {
+          const matchQuery = !search ||
+            p.id.toLowerCase().includes(search) ||
+            p.studentName.toLowerCase().includes(search) ||
+            p.studentId.toLowerCase().includes(search) ||
+            (p.referenceNo && p.referenceNo.toLowerCase().includes(search)) ||
+            (p.month && p.month.toLowerCase().includes(search));
+          const matchType = !typeFilter || p.feeType === typeFilter;
+          return matchQuery && matchType;
+        });
+
+        if (filtered.length === 0) {
+          body.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">No payment transaction records found</td></tr>`;
+          return;
+        }
+
+        [...filtered].reverse().forEach(p => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          const statusClass = p.status === 'Paid' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-900">${p.id}</td>
+            <td class="py-2.5 px-3 text-slate-600">${p.paymentDate}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${p.studentName}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${p.studentId}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="font-medium text-slate-800">${p.feeType}</span>
+              <span class="text-slate-500 block text-[11px]">${p.month} ${p.year}</span>
+            </td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-600">${this.settings.currency} ${(p.amountDue || 0).toLocaleString()}</td>
+            <td class="py-2.5 px-3 tabular-nums font-bold text-slate-900">${this.settings.currency} ${(p.amountPaid || 0).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-slate-600">${p.paymentMethod}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${statusClass}">${p.status}</span></td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="App.printFeeReceipt('${p.id}')" title="Print Dual-Copy Receipt" class="px-2.5 py-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded border border-indigo-200 transition">
+                  Print
+                </button>
+                <button onclick="App.deletePayment('${p.id}')" title="Delete Payment & Revert Month Status" class="px-2.5 py-1 text-[11px] font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 transition flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  Delete
+                </button>
+              </div>
+            </td>
+          `;
+          body.appendChild(tr);
+        });
+      },
+
+      /* 5. REPORTS VIEW */
+      renderReports() {
+        const yr = this.selectedYear;
+        const yearPayments = this.payments.filter(p => p.year === yr);
+        const total = yearPayments.reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+        const admShare = yearPayments.filter(p => p.feeType === 'Admission Fee').reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+        const tuitionShare = yearPayments.filter(p => p.feeType === 'Monthly Tuition').reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+
+        document.getElementById('reportTotalRevenue').innerText = `${this.settings.currency} ${total.toLocaleString()}`;
+        document.getElementById('reportAdmissionShare').innerText = `${this.settings.currency} ${admShare.toLocaleString()}`;
+        document.getElementById('reportTuitionShare').innerText = `${this.settings.currency} ${tuitionShare.toLocaleString()}`;
+
+        const reportBody = document.getElementById('monthReportTableBody');
+        reportBody.innerHTML = '';
+
+        let maxMonthRevenue = 1;
+        MONTHS.forEach(m => {
+          const sum = yearPayments.filter(p => p.month === m).reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+          if (sum > maxMonthRevenue) maxMonthRevenue = sum;
+        });
+
+        MONTHS.forEach(m => {
+          const mPayments = yearPayments.filter(p => p.month === m);
+          const sum = mPayments.reduce((acc, p) => acc + (p.amountPaid || 0), 0);
+          const barPct = Math.round((sum / maxMonthRevenue) * 100);
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${m}</td>
+            <td class="py-2.5 px-3 text-slate-600 tabular-nums">${mPayments.length} transactions</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 tabular-nums">${this.settings.currency} ${sum.toLocaleString()}</td>
+            <td class="py-2.5 px-3 w-1/3">
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-indigo-600 h-2 rounded-full" style="width: ${barPct}%"></div>
+              </div>
+            </td>
+          `;
+          reportBody.appendChild(tr);
+        });
+      },
+
+      /* CRUCIAL REQUIREMENT 1: FEE LEDGER ENTRY DELETION & CORRECTION (UNDO/REMOVE PAYMENT) */
+      deletePayment(paymentId) {
+        const p = this.payments.find(item => item.id === paymentId);
+        if (!p) {
+          alert('Payment record not found.');
+          return;
+        }
+
+        const confirmMsg = `Are you sure you want to delete payment receipt "${p.id}"?\n\n` +
+          `• Student: ${p.studentName} (${p.studentId})\n` +
+          `• Month: ${p.month} ${p.year}\n` +
+          `• Amount Paid: ${this.settings.currency} ${(p.amountPaid || 0).toLocaleString()}\n\n` +
+          `This will permanently remove the record from localStorage, revert this month's fee status back to Pending/Unpaid, and update all revenue statistics immediately.`;
+
+        if (confirm(confirmMsg)) {
+          // Remove from payments list
+          this.payments = this.payments.filter(item => item.id !== paymentId);
+          this.saveData();
+
+          // If detail modal is open for this student, refresh its table
+          const detailModal = document.getElementById('studentDetailModal');
+          if (detailModal && !detailModal.classList.contains('hidden')) {
+            const currentDetailId = document.getElementById('detailStudentId').getAttribute('data-id');
+            if (currentDetailId) {
+              this.renderStudentDetailPayments(currentDetailId);
+            }
+          }
+
+          // Close payment action modal if open
+          this.closePaymentActionModal();
+
+          // Dynamically refresh all UI views (dashboard stats, fee matrix, defaulters list, ledger table, reports)
+          this.renderAll();
+
+          this.showToast(`Receipt #${p.id} deleted. Month ${p.month} reverted to Pending.`, 'danger');
+        }
+      },
+
+      /* QUICK ACTION OR PAY ON MATRIX CELL */
+      quickPayOrView(studentId, month) {
+        const p = this.payments.find(pay => pay.studentId === studentId && pay.month === month && pay.year === this.selectedYear && pay.feeType === 'Monthly Tuition');
+        if (p) {
+          // Show options modal to view/print or delete/undo
+          this.openPaymentActionModal(p.id);
+        } else {
+          this.openRecordFeeModal(studentId, month);
+        }
+      },
+
+      openPaymentActionModal(paymentId) {
+        const p = this.payments.find(item => item.id === paymentId);
+        if (!p) return;
+        this.activePaymentActionId = paymentId;
+
+        document.getElementById('actReceiptTitle').innerText = `${p.id} · ${p.month} ${p.year}`;
+        const summary = document.getElementById('actReceiptSummary');
+        summary.innerHTML = `
+          <div class="flex justify-between">
+            <span class="text-slate-500">Student:</span>
+            <span class="font-bold text-slate-800">${p.studentName} (${p.studentId})</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Fee Type & Month:</span>
+            <span class="font-medium text-slate-800">${p.feeType} (${p.month} ${p.year})</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Amount Paid:</span>
+            <span class="font-bold text-emerald-700 tabular-nums">${this.settings.currency} ${(p.amountPaid || 0).toLocaleString()}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Date & Method:</span>
+            <span class="text-slate-700">${p.paymentDate} (${p.paymentMethod})</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Status:</span>
+            <span class="font-semibold text-emerald-700">${p.status}</span>
+          </div>
+        `;
+
+        document.getElementById('actBtnPrint').onclick = () => {
+          this.printFeeReceipt(p.id);
+          this.closePaymentActionModal();
+        };
+
+        document.getElementById('actBtnDelete').onclick = () => {
+          this.deletePayment(p.id);
+        };
+
+        document.getElementById('paymentActionModal').classList.remove('hidden');
+      },
+
+      closePaymentActionModal() {
+        document.getElementById('paymentActionModal').classList.add('hidden');
+        this.activePaymentActionId = null;
+      },
+
+      /* STUDENT ADMISSIONS */
+      handleAdmissionSubmit(e) {
+        e.preventDefault();
+        const nextId = this.getNextStudentId();
+        const autoPay = document.getElementById('admRecordInitialPayment').checked;
+        const admFee = parseFloat(document.getElementById('admFee').value) || 0;
+        const monthlyFee = parseFloat(document.getElementById('admMonthlyFee').value) || 0;
+        const admDate = document.getElementById('admDate').value;
+
+        const newStudent = {
+          id: nextId,
+          fullName: document.getElementById('admFullName').value.trim(),
+          fatherName: document.getElementById('admFatherName').value.trim(),
+          cnic: document.getElementById('admCnic').value.trim(),
+          dob: document.getElementById('admDob').value,
+          gender: document.getElementById('admGender').value,
+          contact: document.getElementById('admContact').value.trim(),
+          whatsapp: document.getElementById('admWhatsapp').value.trim(),
+          address: document.getElementById('admAddress').value.trim(),
+          course: document.getElementById('admCourse').value,
+          batch: document.getElementById('admBatch').value,
+          admissionDate: admDate,
+          admissionFee: admFee,
+          monthlyFee: monthlyFee,
+          status: document.getElementById('admStatus').value,
+          notes: document.getElementById('admNotes').value.trim()
+        };
+
+        this.students.push(newStudent);
+
+        if (autoPay && admFee > 0) {
+          const rcpId = this.getNextReceiptNumber();
+          const { monthIndex } = this.parseYearMonth(admDate);
+          const admMonth = MONTHS[monthIndex] || this.currentMonth;
+
+          this.payments.push({
+            id: rcpId,
+            studentId: nextId,
+            studentName: newStudent.fullName,
+            month: admMonth,
+            year: this.selectedYear,
+            feeType: 'Admission Fee',
+            amountDue: admFee,
+            amountPaid: admFee,
+            remainingBalance: 0,
+            status: 'Paid',
+            paymentDate: newStudent.admissionDate,
+            paymentMethod: 'Cash',
+            referenceNo: 'AUTO-ADM-01',
+            collectedBy: 'Admin Office'
+          });
+        }
+
+        this.saveData();
+        this.showToast(`Student ${newStudent.fullName} registered with ID ${newStudent.id}`, 'success');
+
+        if (confirm(`Student ${newStudent.fullName} registered successfully with ID: ${newStudent.id}.\n\nWould you like to print the official Admission Form now?`)) {
+          this.printAdmissionForm(newStudent.id);
+        }
+
+        document.getElementById('admissionForm').reset();
+        document.getElementById('admDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('previewNextStudentId').innerText = this.getNextStudentId();
+        this.switchTab('directory');
+      },
+
+      deleteStudent(id) {
+        const student = this.students.find(s => s.id === id);
+        if (!student) return;
+        if (confirm(`Are you sure you want to delete student "${student.fullName}" (${id})?\nThis will also remove their complete fee history.`)) {
+          this.students = this.students.filter(s => s.id !== id);
+          this.payments = this.payments.filter(p => p.studentId !== id);
+          this.saveData();
+          this.renderAll();
+          this.showToast(`Student ${student.fullName} deleted.`, 'danger');
+        }
+      },
+
+      /* STUDENT DETAIL MODAL */
+      viewStudentDetail(id) {
+        const s = this.students.find(item => item.id === id);
+        if (!s) return;
+
+        document.getElementById('detailStudentName').innerText = s.fullName;
+        const idEl = document.getElementById('detailStudentId');
+        idEl.innerText = `ID: ${s.id}`;
+        idEl.setAttribute('data-id', s.id);
+
+        document.getElementById('detailFatherName').innerText = s.fatherName;
+        document.getElementById('detailCnic').innerText = s.cnic || 'N/A';
+        document.getElementById('detailDob').innerText = s.dob || 'N/A';
+        document.getElementById('detailGender').innerText = s.gender || 'N/A';
+        document.getElementById('detailCourse').innerText = s.course;
+        document.getElementById('detailBatch').innerText = s.batch;
+        document.getElementById('detailContact').innerText = s.contact;
+        document.getElementById('detailWhatsapp').innerText = s.whatsapp;
+        document.getElementById('detailMonthlyFee').innerText = `${this.settings.currency} ${(s.monthlyFee || 0).toLocaleString()}`;
+        document.getElementById('detailAddress').innerText = s.address;
+        document.getElementById('detailAdmissionDate').innerText = s.admissionDate;
+        document.getElementById('detailStatus').innerText = s.status;
+
+        this.renderStudentDetailPayments(s.id);
+
+        document.getElementById('detailBtnRecordFee').onclick = () => {
+          this.openRecordFeeModalForStudent(s.id);
+        };
+
+        document.getElementById('btnPrintAdmissionFromDetail').onclick = () => {
+          this.printAdmissionForm(s.id);
+        };
+
+        document.getElementById('studentDetailModal').classList.remove('hidden');
+      },
+
+      renderStudentDetailPayments(studentId) {
+        const body = document.getElementById('detailPaymentsBody');
+        body.innerHTML = '';
+        const studentPayments = this.payments.filter(p => p.studentId === studentId);
+
+        if (studentPayments.length === 0) {
+          body.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">No payment receipts recorded yet</td></tr>`;
+        } else {
+          [...studentPayments].reverse().forEach(p => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${p.id}</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">${p.feeType} (${p.month} ${p.year})</td>
+              <td class="py-2.5 px-3 font-bold text-emerald-700 tabular-nums">${this.settings.currency} ${p.amountPaid.toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-slate-500">${p.paymentDate}</td>
+              <td class="py-2.5 px-3 text-slate-500">${p.paymentMethod}</td>
+              <td class="py-2.5 px-3 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button onclick="App.printFeeReceipt('${p.id}')" title="Print Receipt" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded font-medium text-[11px] transition">
+                    Print
+                  </button>
+                  <button onclick="App.deletePayment('${p.id}')" title="Delete Payment & Revert Month Status" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded font-medium text-[11px] transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Delete
+                  </button>
+                </div>
+              </td>
+            `;
+            body.appendChild(tr);
+          });
+        }
+      },
+
+      closeStudentDetailModal() {
+        document.getElementById('studentDetailModal').classList.add('hidden');
+      },
+
+      /* EDIT STUDENT RECORD */
+      openEditStudent(id) {
+        const s = this.students.find(item => item.id === id);
+        if (!s) return;
+        document.getElementById('editStudentId').value = s.id;
+        document.getElementById('editFullName').value = s.fullName;
+        document.getElementById('editFatherName').value = s.fatherName;
+        document.getElementById('editCnic').value = s.cnic || '';
+        document.getElementById('editDob').value = s.dob || '';
+        document.getElementById('editGender').value = s.gender || 'Male';
+        document.getElementById('editAdmissionDate').value = s.admissionDate;
+        document.getElementById('editContact').value = s.contact;
+        document.getElementById('editWhatsapp').value = s.whatsapp;
+        document.getElementById('editCourse').value = s.course;
+        document.getElementById('editMonthlyFee').value = s.monthlyFee;
+        document.getElementById('editStatus').value = s.status;
+        document.getElementById('editBatch').value = s.batch;
+        document.getElementById('editAddress').value = s.address;
+
+        document.getElementById('editStudentModal').classList.remove('hidden');
+      },
+
+      closeEditStudentModal() {
+        document.getElementById('editStudentModal').classList.add('hidden');
+      },
+
+      handleEditStudentSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById('editStudentId').value;
+        const student = this.students.find(s => s.id === id);
+        if (!student) return;
+
+        student.fullName = document.getElementById('editFullName').value.trim();
+        student.fatherName = document.getElementById('editFatherName').value.trim();
+        student.cnic = document.getElementById('editCnic').value.trim();
+        student.dob = document.getElementById('editDob').value;
+        student.gender = document.getElementById('editGender').value;
+        student.admissionDate = document.getElementById('editAdmissionDate').value;
+        student.contact = document.getElementById('editContact').value.trim();
+        student.whatsapp = document.getElementById('editWhatsapp').value.trim();
+        student.course = document.getElementById('editCourse').value;
+        student.monthlyFee = parseFloat(document.getElementById('editMonthlyFee').value) || 0;
+        student.status = document.getElementById('editStatus').value;
+        student.batch = document.getElementById('editBatch').value;
+        student.address = document.getElementById('editAddress').value.trim();
+
+        this.saveData();
+        this.closeEditStudentModal();
+        this.renderAll();
+        this.showToast(`Updated record for ${student.fullName}`, 'success');
+      },
+
+      /* RECORD FEE PAYMENT MODAL */
+      openRecordFeeModal(presetStudentId = null, presetMonth = null) {
+        const sel = document.getElementById('payStudentSelect');
+        sel.innerHTML = '';
+
+        const active = this.students.filter(s => s.status === 'Active');
+        active.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = `${s.fullName} (${s.id}) - ${s.course}`;
+          if (presetStudentId && s.id === presetStudentId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+
+        if (presetMonth) {
+          document.getElementById('payMonth').value = presetMonth;
+        } else {
+          document.getElementById('payMonth').value = this.currentMonth;
+        }
+
+        this.handlePaymentStudentChange();
+        document.getElementById('recordFeeModal').classList.remove('hidden');
+      },
+
+      openRecordFeeModalForStudent(studentId) {
+        this.openRecordFeeModal(studentId, this.currentMonth);
+      },
+
+      closeRecordFeeModal() {
+        document.getElementById('recordFeeModal').classList.add('hidden');
+      },
+
+      handlePaymentStudentChange() {
+        const studentId = document.getElementById('payStudentSelect').value;
+        const s = this.students.find(item => item.id === studentId);
+        if (!s) return;
+
+        document.getElementById('payStudentAdmDateLabel').innerText = s.admissionDate || 'N/A';
+
+        const dueInput = document.getElementById('payAmountDue');
+        const paidInput = document.getElementById('payAmountPaid');
+
+        dueInput.value = s.monthlyFee || 0;
+        paidInput.value = s.monthlyFee || 0;
+        this.calculateFeeBalance();
+        this.handlePaymentMonthChange();
+      },
+
+      handlePaymentMonthChange() {
+        const studentId = document.getElementById('payStudentSelect').value;
+        const s = this.students.find(item => item.id === studentId);
+        if (!s) return;
+
+        const selMonth = document.getElementById('payMonth').value;
+        const mIdx = MONTHS.indexOf(selMonth);
+        const tag = document.getElementById('payAdmissionStatusTag');
+
+        if (this.isMonthPriorToAdmission(s.admissionDate, this.selectedYear, mIdx)) {
+          tag.className = 'font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200';
+          tag.innerText = 'Pre-Admission Month (Normally N/A)';
+        } else {
+          tag.className = 'font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200';
+          tag.innerText = 'Standard Due Month';
+        }
+      },
+
+      calculateFeeBalance() {
+        const due = parseFloat(document.getElementById('payAmountDue').value) || 0;
+        const paid = parseFloat(document.getElementById('payAmountPaid').value) || 0;
+        const rem = Math.max(0, due - paid);
+        document.getElementById('payRemainingBalanceLabel').innerText = `${this.settings.currency} ${rem.toLocaleString()}`;
+      },
+
+      handleFeePaymentSubmit(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('payStudentSelect').value;
+        const s = this.students.find(item => item.id === studentId);
+        if (!s) return;
+
+        const due = parseFloat(document.getElementById('payAmountDue').value) || 0;
+        const paid = parseFloat(document.getElementById('payAmountPaid').value) || 0;
+        const rem = Math.max(0, due - paid);
+
+        let status = 'Paid';
+        if (paid === 0) status = 'Pending';
+        else if (paid < due) status = 'Partial';
+
+        const receiptId = this.getNextReceiptNumber();
+
+        const payment = {
+          id: receiptId,
+          studentId: s.id,
+          studentName: s.fullName,
+          month: document.getElementById('payMonth').value,
+          year: this.selectedYear,
+          feeType: document.getElementById('payFeeType').value,
+          amountDue: due,
+          amountPaid: paid,
+          remainingBalance: rem,
+          status: status,
+          paymentDate: document.getElementById('payDate').value,
+          paymentMethod: document.getElementById('payMethod').value,
+          referenceNo: document.getElementById('payRef').value.trim(),
+          collectedBy: 'Admin Office',
+          remarks: document.getElementById('payRemarks').value.trim()
+        };
+
+        this.payments.push(payment);
+        this.saveData();
+        this.closeRecordFeeModal();
+        this.renderAll();
+        this.showToast(`Payment of ${this.settings.currency} ${paid.toLocaleString()} recorded for ${s.fullName}`, 'success');
+
+        // Prompt to print receipt
+        this.printFeeReceipt(payment.id);
+      },
+
+      toggleDefaultersOnly() {
+        this.showDefaultersOnly = !this.showDefaultersOnly;
+        const btn = document.getElementById('btnToggleDefaulters');
+        if (this.showDefaultersOnly) {
+          btn.classList.add('bg-amber-600', 'text-white');
+          btn.classList.remove('bg-amber-50', 'text-amber-800');
+          btn.innerText = 'Show All Students';
+        } else {
+          btn.classList.remove('bg-amber-600', 'text-white');
+          btn.classList.add('bg-amber-50', 'text-amber-800');
+          btn.innerText = 'Show Defaulters Only';
+        }
+        this.renderFeeViews();
+      },
+
+      handleFeeYearChange() {
+        this.selectedYear = parseInt(document.getElementById('feeYearSelect').value, 10);
+        this.applySettingsToUI();
+        this.renderAll();
+      },
+
+      /* PRINT TEMPLATES */
+      printAdmissionForm(studentId) {
+        const s = this.students.find(item => item.id === studentId);
+        if (!s) return;
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = val !== undefined && val !== null ? val : '';
+        };
+
+        setTxt('pAdmId', s.id);
+        setTxt('pAdmDate', s.admissionDate || '');
+        setTxt('pAdmFullName', s.fullName || '');
+        setTxt('pAdmFatherName', s.fatherName || '');
+        setTxt('pAdmCnic', s.cnic || 'N/A');
+        setTxt('pAdmDob', s.dob || 'N/A');
+        setTxt('pAdmGender', s.gender || '');
+        setTxt('pAdmContact', s.contact || '');
+        setTxt('pAdmWhatsapp', s.whatsapp || '');
+        setTxt('pAdmCourse', s.course || '');
+        setTxt('pAdmBatch', s.batch || '');
+        setTxt('pAdmAddress', s.address || '');
+        setTxt('pAdmFeeAmount', `${this.settings.currency} ${(s.admissionFee || 0).toLocaleString()}`);
+        setTxt('pAdmMonthlyAmount', `${this.settings.currency} ${(s.monthlyFee || 0).toLocaleString()}`);
+
+        window.print();
+      },
+
+      printFeeReceipt(receiptId) {
+        const p = this.payments.find(item => item.id === receiptId);
+        if (!p) {
+          alert('Receipt record not found.');
+          return;
+        }
+        const s = this.students.find(item => item.id === p.studentId);
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = val !== undefined && val !== null ? val : '';
+        };
+
+        const fillCopy = (idx) => {
+          setTxt(`prcNumber${idx}`, p.id);
+          setTxt(`prcDate${idx}`, p.paymentDate);
+          setTxt(`prcStudentId${idx}`, p.studentId);
+          setTxt(`prcStudentName${idx}`, p.studentName);
+          setTxt(`prcCourse${idx}`, s ? s.course : 'N/A');
+          setTxt(`prcMonth${idx}`, `${p.month} ${p.year}`);
+          setTxt(`prcDesc${idx}`, `${p.feeType} (${p.month} ${p.year})`);
+          setTxt(`prcMode${idx}`, p.paymentMethod);
+          setTxt(`prcDue${idx}`, `${this.settings.currency} ${(p.amountDue || 0).toLocaleString()}`);
+          setTxt(`prcPaid${idx}`, `${this.settings.currency} ${(p.amountPaid || 0).toLocaleString()}`);
+          setTxt(`prcBalance${idx}`, `${this.settings.currency} ${(p.remainingBalance || 0).toLocaleString()}`);
+          setTxt(`prcNote${idx}`, this.settings.receiptNote || 'Fees once deposited are strictly non-refundable and non-transferable.');
+        };
+
+        fillCopy(1);
+        fillCopy(2);
+
+        window.print();
+      },
+
+      /* SETTINGS & BACKUP */
+      showSettingsModal() {
+        document.getElementById('setInstName').value = this.settings.name || '';
+        document.getElementById('setInstTagline').value = this.settings.tagline || '';
+        document.getElementById('setInstPhone').value = this.settings.phone || '';
+        document.getElementById('setCurrency').value = this.settings.currency || 'Rs.';
+        const prefixEl = document.getElementById('setIdPrefix');
+        if (prefixEl) prefixEl.value = this.settings.studentIdPrefix || 'AKIT';
+        document.getElementById('setInstAddress').value = this.settings.address || '';
+        document.getElementById('settingsModal').classList.remove('hidden');
+      },
+
+      closeSettingsModal() {
+        document.getElementById('settingsModal').classList.add('hidden');
+      },
+
+      handleSettingsSubmit(e) {
+        e.preventDefault();
+        this.settings.name = document.getElementById('setInstName').value.trim();
+        this.settings.tagline = document.getElementById('setInstTagline').value.trim();
+        this.settings.phone = document.getElementById('setInstPhone').value.trim();
+        this.settings.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
+        const prefixInput = document.getElementById('setIdPrefix');
+        if (prefixInput && prefixInput.value.trim()) {
+          this.settings.studentIdPrefix = prefixInput.value.trim().toUpperCase();
+        } else {
+          this.settings.studentIdPrefix = 'AKIT';
+        }
+        this.settings.address = document.getElementById('setInstAddress').value.trim();
+
+        this.saveData();
+        this.applySettingsToUI();
+        this.closeSettingsModal();
+        this.renderAll();
+        this.showToast('Institute settings saved successfully.', 'success');
+      },
+
+      triggerFileDownload(filename, content, mimeType = 'text/plain;charset=utf-8') {
+        // Notify parent window if running inside an iframe so the top window triggers download as well
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              type: 'TRIGGER_DOWNLOAD',
+              filename: filename,
+              content: content,
+              mimeType: mimeType
+            }, '*');
+          } catch (pmErr) {
+            console.warn('postMessage to parent failed', pmErr);
+          }
+        }
+
+        let downloadUrl = '';
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          downloadUrl = URL.createObjectURL(blob);
+        } catch (e) {
+          downloadUrl = 'data:' + mimeType + ',' + encodeURIComponent(content);
+        }
+
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = filename;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        try {
+          a.click();
+        } catch (err) {
+          console.warn('a.click failed', err);
+        }
+
+        // Clean up with delay (15s) so browser has ample time to complete the stream
+        setTimeout(() => {
+          try {
+            document.body.removeChild(a);
+            if (downloadUrl.startsWith('blob:')) {
+              URL.revokeObjectURL(downloadUrl);
+            }
+          } catch (e) {}
+        }, 15000);
+
+        this.showDownloadToast(filename, downloadUrl);
+      },
+
+      showDownloadToast(filename, url) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'px-4 py-3 rounded-xl shadow-xl text-xs font-medium border flex flex-col gap-1.5 transform transition-all duration-300 pointer-events-auto bg-slate-900/95 text-slate-100 border-indigo-500';
+        toast.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-emerald-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              Downloaded: ${filename}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            If download didn't start automatically:
+            <a href="${url}" download="${filename}" class="underline text-indigo-300 hover:text-white font-bold ml-1" target="_blank" rel="noopener">
+              Click Here to Download
+            </a>
+          </p>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 9000);
+      },
+
+      async downloadOfflineApp() {
+        try {
+          let htmlContent = '';
+          try {
+            const resp = await fetch(window.location.href);
+            if (resp.ok) {
+              htmlContent = await resp.text();
+            }
+          } catch (fetchErr) {
+            console.warn('Fetch fallback to outerHTML', fetchErr);
+          }
+
+          if (!htmlContent || !htmlContent.includes('<html')) {
+            htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          }
+
+          // Strip any AI Studio dev wrapper scripts for clean offline usage
+          htmlContent = htmlContent.replace(/<script[^>]*_aistudio-iframe[^>]*><\/script>/gi, '');
+
+          this.triggerFileDownload('Azad_Kashmir_School_of_IT_Portal.html', htmlContent, 'text/html;charset=utf-8');
+        } catch (err) {
+          console.error(err);
+          const fallbackHtml = ('<!DOCTYPE html>\n' + document.documentElement.outerHTML)
+            .replace(/<script[^>]*_aistudio-iframe[^>]*><\/script>/gi, '');
+          this.triggerFileDownload('Azad_Kashmir_School_of_IT_Portal.html', fallbackHtml, 'text/html;charset=utf-8');
+        }
+      },
+
+      exportBackupJson() {
+        const payload = {
+          appName: 'Azad Kashmir School of IT Management',
+          exportedAt: new Date().toISOString(),
+          settings: this.settings,
+          students: this.students,
+          payments: this.payments
+        };
+        const content = JSON.stringify(payload, null, 2);
+        const filename = `AK_School_of_IT_Backup_${new Date().toISOString().split('T')[0]}.json`;
+        this.triggerFileDownload(filename, content, 'application/json;charset=utf-8');
+      },
+
+      handleImportBackup(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (!data.students || !Array.isArray(data.students)) {
+              alert('Invalid backup file. Students array missing.');
+              return;
+            }
+            this.students = data.students;
+            this.payments = Array.isArray(data.payments) ? data.payments : [];
+            if (data.settings) this.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            this.saveData();
+            this.applySettingsToUI();
+            this.renderAll();
+            this.closeSettingsModal();
+            this.showToast(`Backup restored: ${this.students.length} students & ${this.payments.length} fee records.`, 'success');
+          } catch (err) {
+            alert('Error parsing JSON backup file: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      resetToDefaultSampleData() {
+        if (confirm('Are you sure you want to reset all data back to the default academy sample records? All custom changes will be replaced.')) {
+          this.students = INITIAL_STUDENTS;
+          this.payments = INITIAL_PAYMENTS;
+          this.settings = DEFAULT_SETTINGS;
+          this.saveData();
+          this.applySettingsToUI();
+          this.renderAll();
+          this.closeSettingsModal();
+          this.showToast('Reset to default sample data complete.', 'info');
+        }
+      },
+
+      exportStudentsCsv() {
+        const headers = [
+          'Student ID',
+          'Full Name',
+          'Father Name',
+          'CNIC / B-Form',
+          'Date of Birth',
+          'Gender',
+          'Course',
+          'Batch',
+          'Contact Phone',
+          'WhatsApp',
+          'Monthly Fee',
+          'Status',
+          'Admission Date',
+          'Address'
+        ];
+        const escapeCsv = (val) => {
+          if (val === undefined || val === null) return '""';
+          const str = String(val).replace(/"/g, '""');
+          return `"${str}"`;
+        };
+
+        // Prepend UTF-8 BOM so Excel and all spreadsheet programs correctly display text
+        let csv = '\uFEFF' + headers.join(',') + '\n';
+        this.students.forEach(s => {
+          const row = [
+            escapeCsv(s.id),
+            escapeCsv(s.fullName),
+            escapeCsv(s.fatherName),
+            escapeCsv(s.cnic || ''),
+            escapeCsv(s.dob || ''),
+            escapeCsv(s.gender || ''),
+            escapeCsv(s.course),
+            escapeCsv(s.batch),
+            escapeCsv(s.contact),
+            escapeCsv(s.whatsapp),
+            escapeCsv(s.monthlyFee),
+            escapeCsv(s.status),
+            escapeCsv(s.admissionDate),
+            escapeCsv(s.address || '')
+          ];
+          csv += row.join(',') + '\n';
+        });
+
+        const filename = `Students_Directory_${new Date().toISOString().split('T')[0]}.csv`;
+        this.triggerFileDownload(filename, csv, 'text/csv;charset=utf-8');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>

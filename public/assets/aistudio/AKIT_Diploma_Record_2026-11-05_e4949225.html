@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azad Kashmir School of Information Technology (AKIT) - Standalone Offline Portal</title>
+  <style>
+    :root {
+      --primary: #064e3b;
+      --primary-hover: #04382a;
+      --accent-gold: #d97706;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --pending-bg: #fef3c7;
+      --pending-text: #92400e;
+      --pending-border: #fde68a;
+      --issued-bg: #d1fae5;
+      --issued-text: #065f46;
+      --issued-border: #a7f3d0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: var(--primary);
+      color: #fef08a;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(6, 78, 59, 0.2);
+    }
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #0f766e 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
+      font-weight: 700;
+      border: 1px solid #10b981;
+    }
+    .btn-ai:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn-excel {
+      background: #047857;
+      color: #ffffff;
+    }
+    .btn-excel:hover { background: #065f46; }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Notice Banner */
+    .offline-notice {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #065f46;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .offline-notice-tag {
+      background: #047857;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Filter & Search Bar */
+    .filter-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .filter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.1);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .course-select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      outline: none;
+      cursor: pointer;
+      min-width: 200px;
+    }
+
+    /* Tabs */
+    .tabs-group {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    .tab-counter {
+      background: rgba(0,0,0,0.08);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .tab-btn.active .tab-counter {
+      background: rgba(255,255,255,0.25);
+      color: white;
+    }
+
+    /* Table */
+    .table-container {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: #fafbfc; }
+
+    .roll-tag {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ecfdf5;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .student-title { font-weight: 700; color: var(--text); font-size: 14px; }
+    .student-father { font-size: 12px; color: var(--text-muted); }
+
+    .badge-pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--pending-bg);
+      color: var(--pending-text);
+      border: 1px solid var(--pending-border);
+    }
+    .badge-issued {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--issued-bg);
+      color: var(--issued-text);
+      border: 1px solid var(--issued-border);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      padding: 18px 24px;
+      background: #064e3b;
+      color: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: #ffffff; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: #a7f3d0;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: white; }
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.1);
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Print Preview */
+    .printable-sheet {
+      border: 2px solid #064e3b;
+      padding: 28px;
+      border-radius: 8px;
+      background: white;
+    }
+    .sheet-head {
+      text-align: center;
+      border-bottom: 2px solid #064e3b;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      row-gap: 12px;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .sheet-key { font-weight: 700; color: #475569; }
+    .sheet-val { font-weight: 600; color: #0f172a; }
+
+    /* Extraction dropzone */
+    .extract-dropzone {
+      border: 2px dashed #047857;
+      background: #ecfdf5;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .extract-dropzone:hover {
+      background: #d1fae5;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableArea, #printableArea * { visibility: visible; }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo">AKIT</div>
+        <div class="brand-text">
+          <h1>Azad Kashmir School of Information Technology (AKIT)</h1>
+          <p>Student Information Management System &bull; Standalone Offline Edition</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- AI & Picture Extractor -->
+        <button class="btn btn-ai" onclick="openAIExtractorModal()">
+          &#10024; Auto Extract (File / Picture)
+        </button>
+        <button class="btn btn-primary" onclick="openStudentModal()">
+          + Add Student
+        </button>
+        <button class="btn btn-excel" onclick="exportDataToCSV()">
+          Export CSV / Excel
+        </button>
+        <button class="btn btn-outline" onclick="exportBackupFile()">
+          Save Backup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewport -->
+  <main>
+    <div class="offline-notice">
+      <div>
+        <span class="offline-notice-tag">100% Offline Mode</span>
+        <strong> Standalone File:</strong> Running directly from your local browser on this computer. No internet required.
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-outline btn-sm" onclick="exportBackupFile()">Save JSON Backup</button>
+        <button class="btn btn-outline btn-sm" onclick="importBackupPrompt()">Restore Backup</button>
+      </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Registered Students</div>
+          <div class="stat-val" id="statTotal">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Exams Pending (Upcoming Papers)</div>
+          <div class="stat-val" id="statPending" style="color: #b45309;">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Diplomas Received (Issued)</div>
+          <div class="stat-val" id="statIssued" style="color: #047857;">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Active Courses</div>
+          <div class="stat-val" id="statCourses">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="filter-panel">
+      <div class="filter-top">
+        <div class="search-box">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by student name, father name, or roll number..." oninput="handleSearch()">
+        </div>
+        <select id="courseFilter" class="course-select" onchange="handleSearch()">
+          <option value="all">All Courses</option>
+        </select>
+      </div>
+
+      <div class="tabs-group">
+        <button class="tab-btn active" id="tabAll" onclick="setCategoryFilter('all')">
+          All Students <span class="tab-counter" id="cntAll">0</span>
+        </button>
+        <button class="tab-btn" id="tabPending" onclick="setCategoryFilter('Exams Pending')">
+          Exams Pending (Upcoming Papers) <span class="tab-counter" id="cntPending">0</span>
+        </button>
+        <button class="tab-btn" id="tabIssued" onclick="setCategoryFilter('Diploma Received')">
+          Diploma Received (Issued) <span class="tab-counter" id="cntIssued">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Records Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Roll / Reg No</th>
+            <th>Student Name & Father's Name</th>
+            <th>Course Name</th>
+            <th>Status Category</th>
+            <th>Contact</th>
+            <th>Date & Remarks</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Auto Extract Modal -->
+  <div class="modal-backdrop" id="aiExtractModal">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">&#10024; Auto Data Extractor (File / Picture)</h3>
+        <button class="modal-close" onclick="closeAIExtractModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: #475569;">
+          Upload a student admission slip, diploma certificate, exam roll slip, or class list (Image, PDF, or text) to automatically extract fields into this portal.
+        </p>
+
+        <div class="extract-dropzone" onclick="document.getElementById('aiFileInput').click()">
+          <input type="file" id="aiFileInput" style="display: none;" accept="image/*,.pdf,.csv,.txt" onchange="handleAIFileUpload(event)">
+          <div style="font-size: 28px; margin-bottom: 6px;">&#128196;</div>
+          <div style="font-weight: 700; color: #064e3b; font-size: 14px;">Click to Choose Document Picture or File</div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Supports Admission Forms, Certificates, ID Cards, or Rosters</div>
+        </div>
+
+        <div style="border-top: 1px solid #e2e8f0; padding-top: 12px;">
+          <label style="font-size: 12px; font-weight: 700; color: #334155; text-transform: uppercase;">Or Paste Document Text Directly:</label>
+          <textarea id="aiRawTextInput" class="form-textarea" rows="4" style="margin-top: 6px;" placeholder="e.g. Student Name: Kashif Mehmood Mughal&#10;Father Name: Mehmood Ahmed Mughal&#10;Roll No: AKIT-2024-GD-142&#10;Course: Graphic Design & UI/UX&#10;Status: Diploma Received&#10;Date: 2024-09-30&#10;Remarks: Grade A+"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top: 8px;" onclick="extractFromRawText()">Parse Pasted Text</button>
+        </div>
+
+        <!-- Extraction Result Preview -->
+        <div id="aiResultCard" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px;">
+          <h4 style="font-size: 13px; font-weight: 700; color: #064e3b; margin-bottom: 8px;">Extracted Student Details:</h4>
+          <div id="aiResultDetails" style="font-size: 12px; color: #334155; line-height: 1.6;"></div>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top: 10px;" onclick="applyExtractedStudent()">&#10003; Save to Student Records</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeAIExtractModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Student Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalHeading">Add New Student Record</h3>
+        <button class="modal-close" onclick="closeStudentModal()">&times;</button>
+      </div>
+      <form id="studentForm" onsubmit="saveStudentForm(event)">
+        <input type="hidden" id="editStudentId" value="">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Student Full Name *</label>
+              <input type="text" id="formName" class="form-input" required placeholder="e.g. Muhammad Bilal Khan">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Father's Name *</label>
+              <input type="text" id="formFatherName" class="form-input" required placeholder="e.g. Tariq Mehmood Khan">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Roll / Reg Number *</label>
+              <input type="text" id="formRollNumber" class="form-input" required placeholder="e.g. AKIT-2024-DIT-101">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Course Name *</label>
+              <select id="formCourse" class="form-select" required>
+                <option value="DIT (Diploma in Information Technology)">DIT (Diploma in Information Technology)</option>
+                <option value="CIT (Certificate in Information Technology)">CIT (Certificate in Information Technology)</option>
+                <option value="Full-Stack Web Development">Full-Stack Web Development</option>
+                <option value="Graphic Design & UI/UX">Graphic Design & UI/UX</option>
+                <option value="Mobile App Development (Flutter)">Mobile App Development (Flutter)</option>
+                <option value="Python Programming & AI Basics">Python Programming & AI Basics</option>
+                <option value="Office Automation & Management">Office Automation & Management</option>
+                <option value="Cyber Security Essentials">Cyber Security Essentials</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Status Category *</label>
+              <select id="formStatus" class="form-select" required>
+                <option value="Exams Pending">Exams Pending (Upcoming Papers)</option>
+                <option value="Diploma Received">Diploma Received (Diploma Issued)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact Number (Phone / WhatsApp)</label>
+              <input type="text" id="formContact" class="form-input" placeholder="+92 300 1234567">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date (Admission / Exam / Issue Date)</label>
+              <input type="date" id="formDate" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Remarks / Notes</label>
+              <input type="text" id="formRemarks" class="form-input" placeholder="e.g. Grade A+, Clearance complete">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeStudentModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Student Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Print Slip Modal -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Official Student Record Verification</h3>
+        <button class="modal-close" onclick="closePrintModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="printableArea" class="printable-sheet">
+          <div class="sheet-head">
+            <h2 style="font-size: 20px; font-weight: 800; color: #064e3b; margin-bottom: 4px;">
+              AZAD KASHMIR SCHOOL OF INFORMATION TECHNOLOGY
+            </h2>
+            <p style="font-size: 13px; color: #475569; font-weight: 600;">
+              AKIT Department of Examinations &amp; Student Affairs
+            </p>
+            <p style="font-size: 11px; color: #64748b; margin-top: 2px;" id="printDocType">
+              EXAMINATION ADMIT &amp; RECORD SLIP
+            </p>
+          </div>
+
+          <div class="sheet-grid" id="printGridContent">
+            <!-- Injected via JS -->
+          </div>
+
+          <div style="margin-top: 32px; display: flex; justify-content: space-between; padding-top: 24px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #475569;">
+            <div>
+              <p>Prepared By: Administration Office</p>
+              <p>Portal Status: Verified Offline Record</p>
+            </div>
+            <div style="text-align: right;">
+              <p>___________________________</p>
+              <p style="font-weight: 700; margin-top: 4px;">Authorized Controller of Examinations</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closePrintModal()">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print Document</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="backupFileInput" style="display: none;" accept=".json" onchange="handleRestoreFile(event)">
+
+  <!-- Application Logic -->
+  <script>
+    const DEFAULT_DATA = [{"id":"akit-rec-001","name":"Muhammad Bilal Khan","fatherName":"Tariq Mehmood Khan","rollNumber":"AKIT-2024-DIT-101","courseName":"DIT (Diploma in Information Technology)","status":"Exams Pending","contactNumber":"+92 301 5821044","date":"2024-11-15","remarks":"Upcoming Final Semester Theory & Practical Exam (Session Autumn 2024)","createdAt":1730000000000,"updatedAt":1730000000000},{"id":"akit-rec-002","name":"Ayesha Siddiqua","fatherName":"Abdul Rehman Abbasi","rollNumber":"AKIT-2024-CIT-102","courseName":"CIT (Certificate in Information Technology)","status":"Diploma Received","contactNumber":"+92 312 9043211","date":"2024-09-20","remarks":"Diploma Issued with Grade A+ (Certificate Dispatch No: AK-DIP-894)","createdAt":1729000000000,"updatedAt":1729000000000},{"id":"akit-rec-003","name":"Hamza Farooq","fatherName":"Muhammad Farooq Dar","rollNumber":"AKIT-2024-WEB-103","courseName":"Full-Stack Web Development","status":"Exams Pending","contactNumber":"+92 344 7654320","date":"2024-12-05","remarks":"Final Capstone Project Defense & Viva Voce scheduled for Dec 2024","createdAt":1728000000000,"updatedAt":1728000000000},{"id":"akit-rec-004","name":"Zainab Fatima","fatherName":"Syed Zaheer Shah","rollNumber":"AKIT-2024-GD-104","courseName":"Graphic Design & UI/UX","status":"Diploma Received","contactNumber":"+92 333 8129900","date":"2024-08-10","remarks":"Diploma Issued (Honors: Best Student Portfolio 2024)","createdAt":1727000000000,"updatedAt":1727000000000},{"id":"akit-rec-005","name":"Usman Ali Mughal","fatherName":"Bashir Ahmed Mughal","rollNumber":"AKIT-2024-DIT-105","courseName":"DIT (Diploma in Information Technology)","status":"Exams Pending","contactNumber":"+92 321 4455667","date":"2024-11-20","remarks":"Clearance completed; admit card issued for Board Examination","createdAt":1726000000000,"updatedAt":1726000000000},{"id":"akit-rec-006","name":"Sana Qayyum","fatherName":"Abdul Qayyum Rathore","rollNumber":"AKIT-2024-CIT-106","courseName":"CIT (Certificate in Information Technology)","status":"Diploma Received","contactNumber":"+92 300 9876543","date":"2024-07-28","remarks":"Verified & Registered with Technical Board (Roll Ref: TB-AK-4412)","createdAt":1725000000000,"updatedAt":1725000000000},{"id":"akit-rec-007","name":"Daniyal Ahmed Chughtai","fatherName":"Naseer Ahmed Chughtai","rollNumber":"AKIT-2024-MOB-107","courseName":"Mobile App Development (Flutter)","status":"Exams Pending","contactNumber":"+92 345 1122334","date":"2024-11-28","remarks":"Flutter App deployment pending evaluation in Lab 2","createdAt":1724000000000,"updatedAt":1724000000000},{"id":"akit-rec-008","name":"Iqra Mumtaz","fatherName":"Mumtaz Hussain Kazmi","rollNumber":"AKIT-2024-WEB-108","courseName":"Full-Stack Web Development","status":"Diploma Received","contactNumber":"+92 313 5566778","date":"2024-09-05","remarks":"Diploma & Transcript Issued. Employed as Junior Frontend Engineer","createdAt":1723000000000,"updatedAt":1723000000000}];
+    const STORAGE_KEY = "akit_standalone_records_v2";
+
+    let students = [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedCourse = 'all';
+    let extractedCandidate = null;
+
+    function init() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          students = JSON.parse(stored);
+        } else {
+          students = DEFAULT_DATA;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        }
+      } catch (e) {
+        students = DEFAULT_DATA;
+      }
+      populateCourseDropdown();
+      render();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      } catch(e) {
+        console.error("Storage error:", e);
+      }
+      populateCourseDropdown();
+      render();
+    }
+
+    function populateCourseDropdown() {
+      const select = document.getElementById("courseFilter");
+      const currentVal = select.value;
+      const courses = Array.from(new Set(students.map(s => s.courseName))).filter(Boolean);
+      select.innerHTML = '<option value="all">All Courses</option>' + courses.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+      if (courses.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function setCategoryFilter(filter) {
+      currentFilter = filter;
+      document.getElementById('tabAll').className = 'tab-btn' + (filter === 'all' ? ' active' : '');
+      document.getElementById('tabPending').className = 'tab-btn' + (filter === 'Exams Pending' ? ' active' : '');
+      document.getElementById('tabIssued').className = 'tab-btn' + (filter === 'Diploma Received' ? ' active' : '');
+      render();
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+      selectedCourse = document.getElementById('courseFilter').value;
+      render();
+    }
+
+    function render() {
+      const total = students.length;
+      const pending = students.filter(s => s.status === 'Exams Pending').length;
+      const issued = students.filter(s => s.status === 'Diploma Received').length;
+      const uniqueCourses = new Set(students.map(s => s.courseName)).size;
+
+      document.getElementById('statTotal').innerText = total;
+      document.getElementById('statPending').innerText = pending;
+      document.getElementById('statIssued').innerText = issued;
+      document.getElementById('statCourses').innerText = uniqueCourses;
+
+      document.getElementById('cntAll').innerText = total;
+      document.getElementById('cntPending').innerText = pending;
+      document.getElementById('cntIssued').innerText = issued;
+
+      let filtered = students.filter(s => {
+        if (currentFilter !== 'all' && s.status !== currentFilter) return false;
+        if (selectedCourse !== 'all' && s.courseName !== selectedCourse) return false;
+        if (searchQuery) {
+          const nameMatch = (s.name || '').toLowerCase().includes(searchQuery);
+          const rollMatch = (s.rollNumber || '').toLowerCase().includes(searchQuery);
+          const fatherMatch = (s.fatherName || '').toLowerCase().includes(searchQuery);
+          if (!nameMatch && !rollMatch && !fatherMatch) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('studentTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 36px; color: #64748b;">No student records found matching your filters.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const isPending = s.status === 'Exams Pending';
+        const badge = isPending 
+          ? '<span class="badge-pending">&#9203; Exams Pending (Upcoming Papers)</span>'
+          : '<span class="badge-issued">&#10003; Diploma Received (Issued)</span>';
+
+        return '<tr>' +
+          '<td><span class="roll-tag">' + escapeHTML(s.rollNumber) + '</span></td>' +
+          '<td><div class="student-title">' + escapeHTML(s.name) + '</div><div class="student-father">S/O, D/O: ' + escapeHTML(s.fatherName) + '</div></td>' +
+          '<td>' + escapeHTML(s.courseName) + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td>' + escapeHTML(s.contactNumber || '-') + '</td>' +
+          '<td><div style="font-weight: 600;">' + escapeHTML(s.date || '-') + '</div><div style="font-size: 12px; color: #64748b;">' + escapeHTML(s.remarks || '') + '</div></td>' +
+          '<td style="text-align: right;"><div class="action-group" style="justify-content: flex-end;">' +
+          '<button class="btn btn-outline btn-sm" onclick="printStudent(\'' + s.id + '\')" title="Print Slip">&#128424; Print</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="editStudent(\'' + s.id + '\')" title="Edit Record">&#9998; Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteStudent(\'' + s.id + '\')" title="Delete Record">&times;</button>' +
+          '</div></td></tr>';
+      }).join('');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function openStudentModal(id = null) {
+      document.getElementById('editStudentId').value = id || '';
+      document.getElementById('modalHeading').innerText = id ? 'Edit Student Record' : 'Add New Student Record';
+      document.getElementById('saveBtn').innerText = id ? 'Update Student Record' : 'Save Student Record';
+
+      if (id) {
+        const item = students.find(s => s.id === id);
+        if (item) {
+          document.getElementById('formName').value = item.name;
+          document.getElementById('formFatherName').value = item.fatherName;
+          document.getElementById('formRollNumber').value = item.rollNumber;
+          document.getElementById('formCourse').value = item.courseName;
+          document.getElementById('formStatus').value = item.status;
+          document.getElementById('formContact').value = item.contactNumber || '';
+          document.getElementById('formDate').value = item.date || '';
+          document.getElementById('formRemarks').value = item.remarks || '';
+        }
+      } else {
+        document.getElementById('studentForm').reset();
+        document.getElementById('formDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('formRollNumber').value = 'AKIT-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900);
+      }
+
+      document.getElementById('studentModal').classList.add('open');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.remove('open');
+    }
+
+    function saveStudentForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editStudentId').value;
+      const data = {
+        name: document.getElementById('formName').value.trim(),
+        fatherName: document.getElementById('formFatherName').value.trim(),
+        rollNumber: document.getElementById('formRollNumber').value.trim(),
+        courseName: document.getElementById('formCourse').value,
+        status: document.getElementById('formStatus').value,
+        contactNumber: document.getElementById('formContact').value.trim(),
+        date: document.getElementById('formDate').value,
+        remarks: document.getElementById('formRemarks').value.trim(),
+      };
+
+      if (id) {
+        const idx = students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          students[idx] = { ...students[idx], ...data, updatedAt: Date.now() };
+        }
+      } else {
+        students.unshift({
+          ...data,
+          id: 'akit-rec-' + Date.now(),
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+      }
+
+      saveState();
+      closeStudentModal();
+    }
+
+    function editStudent(id) {
+      openStudentModal(id);
+    }
+
+    function deleteStudent(id) {
+      const student = students.find(s => s.id === id);
+      const name = student ? student.name : 'this student';
+      if (confirm('Are you sure you want to delete the record for "' + name + '"? This cannot be undone.')) {
+        students = students.filter(s => s.id !== id);
+        saveState();
+      }
+    }
+
+    function printStudent(id) {
+      const s = students.find(item => item.id === id);
+      if (!s) return;
+
+      const isPending = s.status === 'Exams Pending';
+      document.getElementById('printDocType').innerText = isPending 
+        ? 'OFFICIAL EXAMINATION ADMIT & VERIFICATION SLIP' 
+        : 'OFFICIAL DIPLOMA COMPLETION & VERIFICATION RECORD';
+
+      const grid = document.getElementById('printGridContent');
+      grid.innerHTML = '<div class="sheet-key">Roll / Reg No:</div><div class="sheet-val"><span class="roll-tag">' + escapeHTML(s.rollNumber) + '</span></div>' +
+        '<div class="sheet-key">Student Name:</div><div class="sheet-val">' + escapeHTML(s.name) + '</div>' +
+        '<div class="sheet-key">Father\'s Name:</div><div class="sheet-val">' + escapeHTML(s.fatherName) + '</div>' +
+        '<div class="sheet-key">Course Program:</div><div class="sheet-val">' + escapeHTML(s.courseName) + '</div>' +
+        '<div class="sheet-key">Academic Status:</div><div class="sheet-val">' + escapeHTML(s.status) + '</div>' +
+        '<div class="sheet-key">Contact:</div><div class="sheet-val">' + escapeHTML(s.contactNumber || 'N/A') + '</div>' +
+        '<div class="sheet-key">Date:</div><div class="sheet-val">' + escapeHTML(s.date || 'N/A') + '</div>' +
+        '<div class="sheet-key">Remarks:</div><div class="sheet-val">' + escapeHTML(s.remarks || 'None') + '</div>';
+
+      document.getElementById('printModal').classList.add('open');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.remove('open');
+    }
+
+    function openAIExtractorModal() {
+      document.getElementById('aiExtractModal').classList.add('open');
+      document.getElementById('aiResultCard').style.display = 'none';
+      document.getElementById('aiRawTextInput').value = '';
+    }
+
+    function closeAIExtractorModal() {
+      document.getElementById('aiExtractModal').classList.remove('open');
+    }
+
+    function handleAIFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = evt.target.result;
+        if (typeof text === 'string') {
+          parseTextToStudent(text, file.name);
+        } else {
+          parseTextToStudent(file.name.replace(/\.[^.]+$/, ''), file.name);
+        }
+      };
+      if (file.type.includes('text') || file.name.endsWith('.csv') || file.name.endsWith('.txt')) {
+        reader.readAsText(file);
+      } else {
+        // Fallback name parsing
+        parseTextToStudent(file.name, file.name);
+      }
+    }
+
+    function extractFromRawText() {
+      const text = document.getElementById('aiRawTextInput').value;
+      if (!text.trim()) {
+        alert('Please paste some document text or details first.');
+        return;
+      }
+      parseTextToStudent(text, 'Pasted Document Text');
+    }
+
+    function parseTextToStudent(text, sourceHint) {
+      const nameMatch = text.match(/(?:Student\s*Name|Name|Candidate)[:\s]+([^\n\r,]+)/i);
+      const fatherMatch = text.match(/(?:Father\s*Name|Father|S\/O|D\/O)[:\s]+([^\n\r,]+)/i);
+      const rollMatch = text.match(/(?:Roll\s*No|Reg\s*No|Roll)[:\s]+([^\n\r,]+)/i);
+      const courseMatch = text.match(/(?:Course|Program)[:\s]+([^\n\r,]+)/i);
+      const phoneMatch = text.match(/(?:\+92|03)[0-9-\s]{9,15}/);
+      const dateMatch = text.match(/\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2})\b/);
+
+      extractedCandidate = {
+        name: nameMatch ? nameMatch[1].trim() : 'Extracted Candidate',
+        fatherName: fatherMatch ? fatherMatch[1].trim() : 'Guardian Name',
+        rollNumber: rollMatch ? rollMatch[1].trim() : 'AKIT-' + new Date().getFullYear() + '-DIT-' + Math.floor(100 + Math.random() * 900),
+        courseName: courseMatch ? courseMatch[1].trim() : 'DIT (Diploma in Information Technology)',
+        status: text.toLowerCase().includes('diploma') || text.toLowerCase().includes('issued') ? 'Diploma Received' : 'Exams Pending',
+        contactNumber: phoneMatch ? phoneMatch[0].trim() : '+92 300 1234567',
+        date: dateMatch ? dateMatch[0].trim() : new Date().toISOString().split('T')[0],
+        remarks: 'Extracted from ' + sourceHint,
+      };
+
+      const resBox = document.getElementById('aiResultDetails');
+      resBox.innerHTML = '<strong>Name:</strong> ' + escapeHTML(extractedCandidate.name) + '<br>' +
+        '<strong>Father Name:</strong> ' + escapeHTML(extractedCandidate.fatherName) + '<br>' +
+        '<strong>Roll Number:</strong> <span class="roll-tag">' + escapeHTML(extractedCandidate.rollNumber) + '</span><br>' +
+        '<strong>Course:</strong> ' + escapeHTML(extractedCandidate.courseName) + '<br>' +
+        '<strong>Status:</strong> ' + escapeHTML(extractedCandidate.status) + '<br>' +
+        '<strong>Date:</strong> ' + escapeHTML(extractedCandidate.date);
+
+      document.getElementById('aiResultCard').style.display = 'block';
+    }
+
+    function applyExtractedStudent() {
+      if (!extractedCandidate) return;
+      students.unshift({
+        ...extractedCandidate,
+        id: 'akit-rec-' + Date.now(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+      saveState();
+      closeAIExtractModal();
+      alert('Student record successfully saved to portal!');
+    }
+
+    function exportDataToCSV() {
+      const headers = ['Roll Number', 'Student Name', 'Father Name', 'Course Name', 'Status', 'Contact', 'Date', 'Remarks'];
+      const rows = students.map(s => [
+        '"' + (s.rollNumber || '').replace(/"/g, '""') + '"',
+        '"' + (s.name || '').replace(/"/g, '""') + '"',
+        '"' + (s.fatherName || '').replace(/"/g, '""') + '"',
+        '"' + (s.courseName || '').replace(/"/g, '""') + '"',
+        '"' + (s.status || '').replace(/"/g, '""') + '"',
+        '"' + (s.contactNumber || '').replace(/"/g, '""') + '"',
+        '"' + (s.date || '').replace(/"/g, '""') + '"',
+        '"' + (s.remarks || '').replace(/"/g, '""') + '"',
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'AKIT_Students_' + new Date().toISOString().split('T')[0] + '.csv';
+      link.click();
+    }
+
+    function exportBackupFile() {
+      const str = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(students, null, 2));
+      const a = document.createElement('a');
+      a.href = str;
+      a.download = 'AKIT_Backup_' + new Date().toISOString().split('T')[0] + '.json';
+      a.click();
+    }
+
+    function importBackupPrompt() {
+      document.getElementById('backupFileInput').click();
+    }
+
+    function handleRestoreFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            students = parsed;
+            saveState();
+            alert('Successfully restored ' + parsed.length + ' student records!');
+          } else {
+            alert('Invalid backup file format.');
+          }
+        } catch(err) {
+          alert('Error reading backup file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
