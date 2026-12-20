@@ -1,0 +1,440 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --studio-bg: #f4f5f7;
+  --studio-surface: #ffffff;
+  --studio-border: #e5e7eb;
+  --studio-ink: #111827;
+  --studio-muted: #52525b;
+  --studio-accent: #111827;
+  --studio-accent-hover: #27272a;
+  color-scheme: light;
+}
+
+.dark {
+  --studio-bg: #000000;
+  --studio-surface: #0a0a0a;
+  --studio-border: #262626;
+  --studio-ink: #f5f5f5;
+  --studio-muted: #a3a3a3;
+  --studio-accent: #ffffff;
+  --studio-accent-hover: #e5e5e5;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--studio-bg);
+    color: var(--studio-ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-receipt {
+  font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  color: #000000;
+}
+
+.font-serial {
+  font-family: "Consolas", "Liberation Mono", "Courier New", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exact A4 physical sheet geometry (210mm x 297mm) */
+.a4-page {
+  width: 210mm;
+  height: 297mm;
+  padding: 5mm;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  color: #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 40px -12px rgba(0, 0, 0, 0.85);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Exactly 3 receipts + 2 cut guides = 3*89mm + 2*8mm = 283mm (fits inside 287mm printable A4) */
+.receipt-card {
+  width: 100%;
+  height: 89mm;
+  box-sizing: border-box;
+  border: 1.5px solid #000000;
+  padding: 4.5mm 6mm 4.5mm 6mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  color: #000000;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.receipt-header {
+  text-align: center;
+  line-height: 1.08;
+}
+
+.receipt-title-1 {
+  font-size: 18pt;
+  font-weight: 900;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  margin: 0;
+  color: #000000;
+}
+
+.receipt-title-2 {
+  font-size: 16.5pt;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0.5mm 0 0 0;
+  color: #000000;
+}
+
+.receipt-address {
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  margin: 1.4mm 0 0 0;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.receipt-subheader {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 3mm;
+  margin-top: 1.5mm;
+}
+
+.receipt-sr-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5mm;
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+
+.receipt-sr-line {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 24mm;
+  border-bottom: 1.5px solid #000000;
+  padding-bottom: 0.4mm;
+  line-height: 1;
+}
+
+.receipt-sr-number {
+  font-size: 13pt;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #000000;
+}
+
+.receipt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-radius: 9999px;
+  padding: 1.8mm 5.5mm;
+  font-size: 11pt;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.receipt-date-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1.5mm;
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+
+.receipt-date-line {
+  display: inline-block;
+  width: 31mm;
+  border-bottom: 1.4px solid #000000;
+  height: 4mm;
+}
+
+.receipt-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4.8mm;
+  margin-top: 2mm;
+}
+
+.receipt-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 2mm;
+  width: 100%;
+  font-size: 10.6pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.receipt-field-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #000000;
+}
+
+.receipt-field-line {
+  flex: 1 1 auto;
+  border-bottom: 1.4px solid #000000;
+  min-width: 10mm;
+  height: 4mm;
+}
+
+.receipt-rupees-box {
+  flex: 0 0 46mm;
+  height: 8.5mm;
+  border: 1.6px solid #000000;
+  display: flex;
+  align-items: center;
+  padding: 0 2.5mm;
+  box-sizing: border-box;
+  font-size: 11pt;
+  font-weight: 800;
+  margin-bottom: -1mm;
+  background-color: #ffffff;
+}
+
+.receipt-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3.5mm;
+  margin-top: 2.5mm;
+  width: 100%;
+}
+
+.receipt-footer-item {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.4mm;
+  font-size: 9.2pt;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.receipt-footer-item--teacher {
+  flex: 1.35 1 0;
+}
+
+.receipt-footer-item--time {
+  flex: 1.05 1 0;
+}
+
+.receipt-footer-item--roll {
+  flex: 0.9 1 0;
+}
+
+.receipt-footer-item--sig {
+  flex: 0.95 1 0;
+}
+
+.receipt-footer-line {
+  flex: 1 1 auto;
+  border-bottom: 1.3px solid #000000;
+  min-width: 8mm;
+  height: 3.5mm;
+}
+
+.cut-guide {
+  width: 100%;
+  height: 8mm;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  box-sizing: border-box;
+  color: #555555;
+  flex-shrink: 0;
+}
+
+.cut-guide-line {
+  flex: 1 1 auto;
+  border-top: 1px dashed #666666;
+  height: 0;
+}
+
+.cut-guide-icon {
+  width: 3.8mm;
+  height: 3.8mm;
+  flex-shrink: 0;
+  color: #555555;
+}
+
+.preview-page-outer {
+  position: relative;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.preview-page-scale {
+  transform-origin: top left;
+}
+
+/* Hide dedicated print sheets on screen */
+.print-doc {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 5mm;
+}
+
+@page docpage {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    color-scheme: light !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Default: blank 3-per-A4 receipts printing */
+  html[data-print-job="receipts-a4"] .print-doc,
+  html:not([data-print-job]) .print-doc {
+    display: none !important;
+  }
+
+  html[data-print-job="admission-form"] .app-shell,
+  html[data-print-job="fee-receipt-dual"] .app-shell,
+  html[data-print-job="diploma-slip"] .app-shell {
+    display: none !important;
+  }
+
+  html[data-print-job="admission-form"] .print-doc--admission,
+  html[data-print-job="fee-receipt-dual"] .print-doc--fee-receipt,
+  html[data-print-job="diploma-slip"] .print-doc--diploma {
+    display: block !important;
+    page: docpage;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .app-shell {
+    display: block !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-workspace {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .preview-pages-stack {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  .print-page-wrap {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page-wrap:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .preview-page-outer {
+    width: 200mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .preview-page-scale {
+    transform: none !important;
+    width: 200mm !important;
+    height: auto !important;
+  }
+
+  .a4-page {
+    width: 200mm !important;
+    height: 285mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .receipt-card {
+    height: 89mm !important;
+    border: 1.5px solid #000000 !important;
+  }
+
+  .receipt-badge {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cut-guide-line {
+    border-top: 1px dashed #666666 !important;
+  }
+}
