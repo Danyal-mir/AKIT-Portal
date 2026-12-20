@@ -1,0 +1,6 @@
+{
+  "name": "AKIT Auto Receipt Generator",
+  "description": "Offline-ready printable payment receipt generator for Azad Kashmir Institute of Information Technology (3 receipts per A4 page).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
