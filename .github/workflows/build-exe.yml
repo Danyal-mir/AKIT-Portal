@@ -17,10 +17,93 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+
+      - name: Ensure Electron entry & package.json exist
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "package.json")) {
+            @'
+          {
+            "name": "akit-portal",
+            "version": "1.0.0",
+            "description": "AKIT Portal Desktop App",
+            "main": "main.js",
+            "scripts": {
+              "start": "electron ."
+            },
+            "build": {
+              "appId": "com.akit.portal",
+              "productName": "AKIT-Portal",
+              "directories": {
+                "output": "dist"
+              },
+              "win": {
+                "target": [
+                  {
+                    "target": "nsis",
+                    "arch": ["x64"]
+                  }
+                ]
+              },
+              "nsis": {
+                "oneClick": false,
+                "allowToChangeInstallationDirectory": true
+              }
+            }
+          }
+          '@ | Set-Content -Path "package.json" -Encoding UTF8
+          }
+
+          if (-not (Test-Path "main.js") -and -not (Test-Path "main.cjs")) {
+            @'
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+          const fs = require('fs');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1200,
+              height: 800,
+              webPreferences: {
+                contextIsolation: true
+              }
+            });
+
+            const candidates = [
+              path.join(__dirname, 'dist', 'index.html'),
+              path.join(__dirname, 'build', 'index.html'),
+              path.join(__dirname, 'index.html')
+            ];
+
+            const found = candidates.find(p => fs.existsSync(p));
+            if (found) {
+              win.loadFile(found);
+            } else {
+              win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<h2>index.html not found in repository</h2>'));
+            }
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          '@ | Set-Content -Path "main.js" -Encoding UTF8
+          }
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+        run: |
+          if (Test-Path "package-lock.json") {
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+          } else {
+            npm install --legacy-peer-deps
+          }
+          npm install --save-dev electron electron-builder --legacy-peer-deps
 
       - name: Build web app (if build script exists)
         run: |
