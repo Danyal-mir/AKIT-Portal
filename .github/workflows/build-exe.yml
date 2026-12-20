@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Fix missing icon in electron-builder.json
         shell: pwsh
@@ -40,12 +40,14 @@ jobs:
           }
 
       - name: Install dependencies
+        shell: pwsh
         run: |
           if (Test-Path "package-lock.json") {
-            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+            npm ci --legacy-peer-deps
           } else {
             npm install --legacy-peer-deps
           }
+          npm install --save-dev electron electron-builder --legacy-peer-deps
 
       - name: Build web app (if build script exists)
         run: |
@@ -54,7 +56,7 @@ jobs:
       - name: Build Windows EXE with electron-builder
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win --x64 --publish never
+        run: npx --no-install electron-builder --win --x64 --publish never
 
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
